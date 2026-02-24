@@ -1,0 +1,36 @@
+package ru.vikhrenko.core.ports.mapping;
+
+import ru.vikhrenko.core.car.parts.Model;
+import ru.vikhrenko.core.car.parts.Money;
+import ru.vikhrenko.core.ports.mapping.dto.ModelDto;
+import ru.vikhrenko.core.ports.mapping.dto.SparePartDto;
+import ru.vikhrenko.core.spareparts.SparePart;
+import ru.vikhrenko.core.spareparts.SparePartType;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public final class SparePartMapper {
+    public static SparePartDto toDto(SparePart sparePart) {
+        List<ModelDto> models = new ArrayList<>();
+        sparePart.models().forEach(model -> models.add(ModelMapper.toDto(model)));
+        return new SparePartDto(
+                sparePart.type().name(),
+                sparePart.name(),
+                sparePart.price().amount(),
+                Collections.unmodifiableCollection(models)
+        );
+    }
+
+    public static SparePart fromDto(SparePartDto dto) {
+        List<Model> models = new ArrayList<>();
+        dto.models().forEach(model -> models.add(ModelMapper.fromDto(model)));
+        return new SparePart(
+                SparePartType.valueOf(dto.type().toUpperCase()),
+                dto.name(),
+                models,
+                new Money(dto.price())
+        );
+    }
+}
