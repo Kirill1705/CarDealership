@@ -1,7 +1,7 @@
 package ru.vikhrenko.core.car.configured;
 
 import ru.vikhrenko.core.car.Car;
-import ru.vikhrenko.core.car.parts.Money;
+import ru.vikhrenko.core.car.parts.Price;
 import ru.vikhrenko.core.exception.ComponentAlreadyContainsException;
 import ru.vikhrenko.core.exception.IncompatibleComponentException;
 import ru.vikhrenko.core.spareparts.SparePart;
@@ -33,10 +33,10 @@ public class ConfiguredCar {
         return Collections.unmodifiableCollection(components);
     }
 
-    public Money calculatePrice() {
-        Money result = new Money(car.getPrice().amount());
+    public Price calculatePrice() {
+        Price result = new Price(car.getPrice().amount());
         for (SparePart part: components) {
-            result = new Money(result.amount() + part.costDifference().amount());
+            result = new Price(result.amount() + part.costDifference().amount());
         }
         return result;
     }

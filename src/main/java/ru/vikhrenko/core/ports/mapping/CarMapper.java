@@ -9,10 +9,6 @@ import ru.vikhrenko.core.car.parts.engine.EngineVolume;
 import ru.vikhrenko.core.car.parts.engine.Power;
 import ru.vikhrenko.core.ports.mapping.dto.CarDto;
 import ru.vikhrenko.core.ports.mapping.dto.ConfiguredCarDto;
-import ru.vikhrenko.core.spareparts.SparePart;
-
-import javax.swing.*;
-import java.awt.*;
 
 public final class CarMapper {
     public static CarDto toDto(Car car) {
@@ -31,7 +27,7 @@ public final class CarMapper {
 
     public static Car fromDto(CarDto dto) {
         var builder = Car.builder()
-                .withPrice(new Money(dto.price()))
+                .withPrice(new Price(dto.price()))
                 .withModel(ModelMapper.fromDto(dto.model()))
                 .withEngine(new Engine(
                         EngineType.valueOf(dto.engineType().toUpperCase()),

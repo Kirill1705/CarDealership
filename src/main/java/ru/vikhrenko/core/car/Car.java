@@ -2,29 +2,20 @@ package ru.vikhrenko.core.car;
 
 import ru.vikhrenko.core.car.parts.CarDescription;
 import ru.vikhrenko.core.car.parts.Model;
-import ru.vikhrenko.core.car.parts.Money;
+import ru.vikhrenko.core.car.parts.Price;
 import ru.vikhrenko.core.car.parts.engine.Engine;
-import ru.vikhrenko.core.exception.ComponentAlreadyContainsException;
-import ru.vikhrenko.core.exception.IncompatibleComponentException;
-import ru.vikhrenko.core.spareparts.SparePart;
-import ru.vikhrenko.core.spareparts.SparePartType;
-
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
 
 public class Car {
     public static CarPriceBuilder builder() {
         return new Builder();
     }
 
-    private final Money price;
+    private final Price price;
     private final Model model;
     private final Engine engine;
     private final CarDescription description;
 
-    private Car(Money price, Model model, Engine engine, CarDescription description) {
+    private Car(Price price, Model model, Engine engine, CarDescription description) {
         this.price = price;
         this.model = model;
         this.engine = engine;
@@ -43,12 +34,12 @@ public class Car {
         return description;
     }
 
-    public Money getPrice() {
+    public Price getPrice() {
         return price;
     }
 
     private static class Builder implements CarBuilder, CarDescriptionBuilder, CarEngineBuilder, CarModelBuilder, CarPriceBuilder {
-        private Money price;
+        private Price price;
         private Model model;
         private Engine engine;
         private CarDescription description;
@@ -77,7 +68,7 @@ public class Car {
         }
 
         @Override
-        public CarModelBuilder withPrice(Money price) {
+        public CarModelBuilder withPrice(Price price) {
             this.price = price;
             return this;
         }

@@ -1,4 +1,5 @@
 package ru.vikhrenko.core.car.parts;
 
-public record Money(int amount) {
+public record Price(int amount) {
+
 }

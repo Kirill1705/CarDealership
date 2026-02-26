@@ -1,11 +1,12 @@
 package ru.vikhrenko.core.ports.mapping;
 
 import ru.vikhrenko.core.car.parts.Model;
-import ru.vikhrenko.core.car.parts.Money;
+import ru.vikhrenko.core.car.parts.Price;
 import ru.vikhrenko.core.ports.mapping.dto.ModelDto;
 import ru.vikhrenko.core.ports.mapping.dto.SparePartDto;
 import ru.vikhrenko.core.spareparts.SparePart;
 import ru.vikhrenko.core.spareparts.SparePartType;
+import ru.vikhrenko.core.spareparts.Surcharge;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,7 +31,7 @@ public final class SparePartMapper {
                 SparePartType.valueOf(dto.type().toUpperCase()),
                 dto.name(),
                 models,
-                new Money(dto.costDifference())
+                new Surcharge(dto.costDifference())
         );
     }
 }
