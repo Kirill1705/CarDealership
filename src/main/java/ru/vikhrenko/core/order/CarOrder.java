@@ -1,23 +1,22 @@
 package ru.vikhrenko.core.order;
 
 import ru.vikhrenko.core.car.Car;
-import ru.vikhrenko.core.role.Client;
-import ru.vikhrenko.core.role.Manager;
+import ru.vikhrenko.core.role.User;
 
 public class CarOrder extends AbstractOrder {
     private final long id;
     private final Car car;
-    private final Client client;
-    private final Manager manager;
+    private final User client;
+    private final User manager;
 
-    public CarOrder(long id, Car car, Client client, Manager manager) {
+    public CarOrder(long id, Car car, User client, User manager) {
         this.id = id;
         this.car = car;
         this.client = client;
         this.manager = manager;
     }
 
-    public CarOrder(Car car, Client client, Manager manager) {
+    public CarOrder(Car car, User client, User manager) {
         this(-1, car, client, manager);
     }
 
@@ -25,11 +24,11 @@ public class CarOrder extends AbstractOrder {
         return car;
     }
 
-    public Client getClient() {
+    public User getClient() {
         return client;
     }
 
-    public Manager getManager() {
+    public User getManager() {
         return manager;
     }
 

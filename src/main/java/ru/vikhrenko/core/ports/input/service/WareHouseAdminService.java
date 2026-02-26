@@ -8,7 +8,7 @@ import ru.vikhrenko.core.ports.mapping.dto.SparePartDto;
 import java.util.Collection;
 import java.util.Optional;
 
-public interface WareHouseAdminService {
+public interface WareHouseAdminService extends UserService {
     void addCar(CarDto car);
     void addSparePart(SparePartDto sparePart);
     Collection<SparePartDto> showSpareParts();

@@ -7,7 +7,7 @@ import ru.vikhrenko.core.ports.output.repository.ConfiguredCarOrderRepository;
 
 import java.util.Collection;
 
-public interface ManagerService {
+public interface ManagerService extends UserService {
     Collection<CarOrderDto> showCarOrders();
     Collection<ConfiguredCarOrderDto> showConfiguredCarOrders();
     Collection<TestDriveDto> showTestDriveOrders();

@@ -5,5 +5,5 @@ import lombok.Builder;
 import java.util.Collection;
 
 @Builder
-public record ClientQuery(Collection<String> ids) {
+public record UserQuery(Collection<String> ids, Collection<String> roles) {
 }

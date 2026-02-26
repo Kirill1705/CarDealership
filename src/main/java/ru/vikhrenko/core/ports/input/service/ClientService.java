@@ -7,7 +7,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.Optional;
 
-public interface ClientService {
+public interface ClientService extends UserService {
     Optional<CarDto> showCar(ModelDto model);
     Collection<CarDto> allCars();
     Collection<CarDto> filter(CarQuery filters);

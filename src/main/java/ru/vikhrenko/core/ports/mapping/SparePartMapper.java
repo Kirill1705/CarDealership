@@ -18,7 +18,7 @@ public final class SparePartMapper {
         return new SparePartDto(
                 sparePart.type().name(),
                 sparePart.name(),
-                sparePart.price().amount(),
+                sparePart.costDifference().amount(),
                 Collections.unmodifiableCollection(models)
         );
     }
@@ -30,7 +30,7 @@ public final class SparePartMapper {
                 SparePartType.valueOf(dto.type().toUpperCase()),
                 dto.name(),
                 models,
-                new Money(dto.price())
+                new Money(dto.costDifference())
         );
     }
 }

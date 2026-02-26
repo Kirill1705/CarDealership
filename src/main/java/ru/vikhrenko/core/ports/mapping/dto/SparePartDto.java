@@ -4,5 +4,5 @@ import java.util.Collection;
 
 public record SparePartDto(String type,
                            String name,
-                           int price,
+                           int costDifference,
                            Collection<ModelDto> models) { }

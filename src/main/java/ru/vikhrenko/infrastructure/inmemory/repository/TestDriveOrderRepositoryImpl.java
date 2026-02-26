@@ -17,7 +17,7 @@ public class TestDriveOrderRepositoryImpl implements TestDriveRepository {
                 .filter(entity ->
                         QueryProcessor.VALUE.check(query.date(), Instant.parse(entity.date())) &&
                         QueryProcessor.VALUE.check(entity.id(), query.ids()) &&
-                        QueryProcessor.VALUE.check(entity.clientId(), query.clientIds()))
+                        QueryProcessor.VALUE.check(entity.clientId().id(), query.clientIds()))
                 .toList();
     }
 

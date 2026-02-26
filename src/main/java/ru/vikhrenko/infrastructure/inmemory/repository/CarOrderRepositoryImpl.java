@@ -15,9 +15,9 @@ public class CarOrderRepositoryImpl implements CarOrderRepository {
         return entities.stream()
                 .filter(entity ->
                         QueryProcessor.VALUE.check(entity.id(), query.ids()) &&
-                        QueryProcessor.VALUE.check(entity.clientId(), query.clientIds()) &&
+                        QueryProcessor.VALUE.check(entity.clientId().id(), query.clientIds()) &&
                         QueryProcessor.VALUE.check(entity.status(), query.statuses()) &&
-                        QueryProcessor.VALUE.check(entity.managerId(), query.managerIds()))
+                        QueryProcessor.VALUE.check(entity.managerId().id(), query.managerIds()))
                 .toList();
     }
 

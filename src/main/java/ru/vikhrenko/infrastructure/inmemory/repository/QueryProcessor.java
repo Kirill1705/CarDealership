@@ -1,8 +1,7 @@
 package ru.vikhrenko.infrastructure.inmemory.repository;
 
-import ru.vikhrenko.core.ports.output.filter.Filter;
-
 import java.util.Collection;
+import java.util.function.Predicate;
 
 public enum QueryProcessor {
     VALUE;
@@ -13,10 +12,10 @@ public enum QueryProcessor {
         return expected.contains(value);
     }
 
-    public <T extends Comparable<T>> boolean check(Filter<T> filter, T value) {
+    public <T extends Comparable<T>> boolean check(Predicate<T> filter, T value) {
         if (filter == null) {
             return true;
         }
-        return filter.check(value);
+        return filter.test(value);
     }
 }

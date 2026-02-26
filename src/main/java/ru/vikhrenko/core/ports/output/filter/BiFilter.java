@@ -1,6 +1,8 @@
 package ru.vikhrenko.core.ports.output.filter;
 
-public class BiFilter<T extends Comparable<T>> implements Filter<T> {
+import java.util.function.Predicate;
+
+public class BiFilter<T extends Comparable<T>> implements Predicate<T> {
     private final T from;
     private final T to;
 
@@ -10,7 +12,7 @@ public class BiFilter<T extends Comparable<T>> implements Filter<T> {
     }
 
     @Override
-    public boolean check(T value) {
+    public boolean test(T value) {
         return value.compareTo(from) >= 0 && value.compareTo(to) <= 0;
     }
 }

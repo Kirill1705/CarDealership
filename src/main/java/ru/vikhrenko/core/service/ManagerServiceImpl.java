@@ -6,21 +6,20 @@ import ru.vikhrenko.core.ports.mapping.dto.*;
 import ru.vikhrenko.core.ports.output.query.CarOrderQuery;
 import ru.vikhrenko.core.ports.output.query.CarQuery;
 import ru.vikhrenko.core.ports.output.query.TestDriveQuery;
-import ru.vikhrenko.core.ports.output.repository.CarOrderRepository;
-import ru.vikhrenko.core.ports.output.repository.CarRepository;
-import ru.vikhrenko.core.ports.output.repository.ConfiguredCarOrderRepository;
-import ru.vikhrenko.core.ports.output.repository.TestDriveRepository;
+import ru.vikhrenko.core.ports.output.repository.*;
+import ru.vikhrenko.core.role.Role;
 
 import java.util.Collection;
 import java.util.List;
 
-public class ManagerServiceImpl implements ManagerService {
+public class ManagerServiceImpl extends AbstractUserService implements ManagerService {
     private final CarOrderRepository carOrderRepository;
     private final TestDriveRepository testDriveRepository;
     private final CarRepository carRepository;
     private final ConfiguredCarOrderRepository configuredCarOrderRepository;
 
-    public ManagerServiceImpl(CarOrderRepository carOrderRepository, TestDriveRepository testDriveRepository, CarRepository carRepository, ConfiguredCarOrderRepository configuredCarOrderRepository) {
+    public ManagerServiceImpl(CarOrderRepository carOrderRepository, TestDriveRepository testDriveRepository, CarRepository carRepository, ConfiguredCarOrderRepository configuredCarOrderRepository, UserRepository userRepository) {
+        super(userRepository, Role.MANAGER);
         this.carOrderRepository = carOrderRepository;
         this.testDriveRepository = testDriveRepository;
         this.carRepository = carRepository;
@@ -29,11 +28,13 @@ public class ManagerServiceImpl implements ManagerService {
 
     @Override
     public Collection<CarOrderDto> showCarOrders() {
+        checkUser();
         return carOrderRepository.find(CarOrderQuery.builder().build());
     }
 
     @Override
     public Collection<ConfiguredCarOrderDto> showConfiguredCarOrders() {
+        checkUser();
         return configuredCarOrderRepository.find(CarOrderQuery.builder().build());
     }
 
@@ -44,11 +45,13 @@ public class ManagerServiceImpl implements ManagerService {
 
     @Override
     public void addCarToTestDrive(CarDto car) {
+        checkUser();
         carRepository.addToTestDrive(car);
     }
 
     @Override
     public void deleteCarToTestDrive(ModelDto model) {
+        checkUser();
         Collection<CarDto> car = carRepository.find(CarQuery.builder().models(List.of(model)).build());
         if (car.isEmpty()) {
             throw new EntityNotFoundException(CarDto.class);
@@ -58,6 +61,7 @@ public class ManagerServiceImpl implements ManagerService {
 
     @Override
     public Collection<CarDto> showCarsToTestDrive() {
+        checkUser();
         return carRepository.showTestDriveCars();
     }
 }

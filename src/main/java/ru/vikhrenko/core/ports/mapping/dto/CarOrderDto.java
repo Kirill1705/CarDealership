@@ -6,10 +6,10 @@ public final class CarOrderDto {
     private long id;
     private final String status;
     private final CarDto carDto;
-    private final String clientId;
-    private final String managerId;
+    private final UserDto clientId;
+    private final UserDto managerId;
 
-    public CarOrderDto(long id, String status, CarDto carDto, String clientId, String managerId) {
+    public CarOrderDto(long id, String status, CarDto carDto, UserDto clientId, UserDto managerId) {
         this.id = id;
         this.status = status;
         this.carDto = carDto;
@@ -33,11 +33,11 @@ public final class CarOrderDto {
         return carDto;
     }
 
-    public String clientId() {
+    public UserDto clientId() {
         return clientId;
     }
 
-    public String managerId() {
+    public UserDto managerId() {
         return managerId;
     }
 

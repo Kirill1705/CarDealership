@@ -36,7 +36,7 @@ public class ConfiguredCar {
     public Money calculatePrice() {
         Money result = new Money(car.getPrice().amount());
         for (SparePart part: components) {
-            result = new Money(result.amount() + part.price().amount());
+            result = new Money(result.amount() + part.costDifference().amount());
         }
         return result;
     }

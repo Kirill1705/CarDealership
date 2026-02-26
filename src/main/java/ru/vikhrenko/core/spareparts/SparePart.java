@@ -5,4 +5,4 @@ import ru.vikhrenko.core.car.parts.Money;
 
 import java.util.Collection;
 
-public record SparePart(SparePartType type, String name, Collection<Model> models, Money price) { }
+public record SparePart(SparePartType type, String name, Collection<Model> models, Money costDifference) { }

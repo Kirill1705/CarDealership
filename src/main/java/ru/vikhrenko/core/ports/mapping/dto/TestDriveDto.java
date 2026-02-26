@@ -4,11 +4,11 @@ import java.util.Objects;
 
 public final class TestDriveDto {
     private long id;
-    private final String clientId;
+    private final UserDto clientId;
     private final String date;
     private final CarDto carDto;
 
-    public TestDriveDto(long id, String clientId, String date, CarDto carDto) {
+    public TestDriveDto(long id, UserDto clientId, String date, CarDto carDto) {
         this.id = id;
         this.clientId = clientId;
         this.date = date;
@@ -23,7 +23,7 @@ public final class TestDriveDto {
         this.id = id;
     }
 
-    public String clientId() {
+    public UserDto clientId() {
         return clientId;
     }
 

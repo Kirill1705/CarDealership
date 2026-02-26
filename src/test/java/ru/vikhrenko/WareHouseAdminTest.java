@@ -76,7 +76,7 @@ public class WareHouseAdminTest {
         // Assert
         Assertions.assertTrue(added.isPresent());
         Assertions.assertTrue(edited.isPresent());
-        Assertions.assertEquals(-100, edited.get().price());
+        Assertions.assertEquals(-100, edited.get().costDifference());
     }
 
     @Test
