@@ -7,9 +7,6 @@ import java.util.Collection;
 
 public interface CarRepository {
     Collection<CarDto> find(CarQuery query);
-    void add(CarDto carDto);
-    boolean delete(CarQuery query);
-    void addToTestDrive(CarDto car);
-    boolean deleteCarFromTestDrive(CarDto car);
-    Collection<CarDto> showTestDriveCars();
+    CarDto add(CarDto carDto);
+    void delete(CarDto carDto);
 }

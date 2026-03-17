@@ -1,13 +1,14 @@
 package ru.vikhrenko.core.ports.output.repository;
 
-import ru.vikhrenko.core.ports.mapping.dto.CarOrderDto;
 import ru.vikhrenko.core.ports.mapping.dto.ConfiguredCarOrderDto;
-import ru.vikhrenko.core.ports.output.query.CarOrderQuery;
 
 import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface ConfiguredCarOrderRepository {
-    Collection<ConfiguredCarOrderDto> find(CarOrderQuery query);
-    long add(ConfiguredCarOrderDto order);
-    boolean delete(CarOrderQuery query);
+    Optional<ConfiguredCarOrderDto> find(UUID id);
+    Collection<ConfiguredCarOrderDto> findAll();
+    ConfiguredCarOrderDto add(ConfiguredCarOrderDto order);
+    void delete(ConfiguredCarOrderDto order);
 }

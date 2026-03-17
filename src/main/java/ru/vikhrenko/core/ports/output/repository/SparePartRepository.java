@@ -1,12 +1,15 @@
 package ru.vikhrenko.core.ports.output.repository;
 
 import ru.vikhrenko.core.ports.mapping.dto.SparePartDto;
-import ru.vikhrenko.core.ports.output.query.SparePartQuery;
 
 import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface SparePartRepository {
-    Collection<SparePartDto> find(SparePartQuery query);
-    void addSparePart(SparePartDto sparePart);
-    boolean deleteSparePart(SparePartQuery query);
+    Optional<SparePartDto> find(UUID id);
+    Collection<SparePartDto> find(Collection<String> names);
+    Collection<SparePartDto> findAll();
+    SparePartDto addSparePart(SparePartDto sparePart);
+    void deleteSparePart(SparePartDto sparePartDto);
 }

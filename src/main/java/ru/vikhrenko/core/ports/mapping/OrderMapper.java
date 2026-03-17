@@ -7,28 +7,27 @@ import ru.vikhrenko.core.order.TestDriveOrder;
 import ru.vikhrenko.core.ports.mapping.dto.CarOrderDto;
 import ru.vikhrenko.core.ports.mapping.dto.ConfiguredCarOrderDto;
 import ru.vikhrenko.core.ports.mapping.dto.TestDriveDto;
-import ru.vikhrenko.core.role.User;
 
-import java.time.Instant;
 import java.util.Date;
 
 public final class OrderMapper {
     public static CarOrderDto toDto(CarOrder order) {
         return new CarOrderDto(
-                order.getId(),
-                order.getStatus().name(),
-                CarMapper.toDto(order.getCar()),
-                UserMapper.toDto(order.getClient()),
-                UserMapper.toDto(order.getManager())
-        );
+                    order.getId(),
+                    CarMapper.toDto(order.getCar()),
+                    UserMapper.toDto(order.getClient()),
+                    UserMapper.toDto(order.getManager()),
+                    order.getStatus().name().toLowerCase()
+                );
     }
 
     public static CarOrder fromDto(CarOrderDto dto) {
         CarOrder order = new CarOrder(
-                dto.id(),
-                CarMapper.fromDto(dto.carDto()),
-                UserMapper.fromDto(dto.clientId()),
-                UserMapper.fromDto(dto.managerId())
+                dto.uuid(),
+                CarMapper.fromDto(dto.car()),
+                UserMapper.fromDto(dto.client()),
+                UserMapper.fromDto(dto.manager()),
+                Status.valueOf(dto.status().toUpperCase())
         );
         order.setStatus(Status.valueOf(dto.status().toUpperCase()));
         return order;
@@ -38,36 +37,35 @@ public final class OrderMapper {
         return new TestDriveDto(
                 order.getId(),
                 UserMapper.toDto(order.getClient()),
-                order.getDate().toString(),
-                CarMapper.toDto(order.getCar())
+                CarMapper.toDto(order.getCar()),
+                order.getDate().toInstant()
         );
     }
 
     public static TestDriveOrder fromDto(TestDriveDto dto) {
         return new TestDriveOrder(
-                dto.id(),
-                UserMapper.fromDto(dto.clientId()),
-                Date.from(Instant.parse(dto.date())),
-                CarMapper.fromDto(dto.carDto())
+                dto.uuid(),
+                UserMapper.fromDto(dto.user()),
+                Date.from(dto.date()),
+                CarMapper.fromDto(dto.car())
         );
     }
 
     public static ConfiguredCarOrderDto toDto(ConfiguredCarOrder order) {
         return new ConfiguredCarOrderDto(
-                order.getId(),
-                order.getStatus().name(),
-                CarMapper.toDto(order.getCar()),
-                UserMapper.toDto(order.getClient()),
-                UserMapper.toDto(order.getManager())
+                order.getUuid(),
+                toDto(order.getOrder()),
+                order.getComponents().stream().map(SparePartMapper::toDto).toList(),
+                order.calculatePrice().amount()
         );
     }
 
     public static ConfiguredCarOrder fromDto(ConfiguredCarOrderDto orderDto) {
-        return new ConfiguredCarOrder(
-                orderDto.id(),
-                CarMapper.fromDto(orderDto.carDto()),
-                UserMapper.fromDto(orderDto.clientId()),
-                UserMapper.fromDto(orderDto.managerId())
-        );
+        return ConfiguredCarOrder.builder()
+                .withOrder(fromDto(orderDto.order()))
+                .withId(orderDto.uuid())
+                .withComponents(orderDto.components().stream().map(SparePartMapper::fromDto).toList())
+                .withStatus(Status.valueOf(orderDto.order().status().toUpperCase()))
+                .build();
     }
 }

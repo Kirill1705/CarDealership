@@ -5,19 +5,18 @@ import ru.vikhrenko.core.exception.UnauthorizedException;
 import ru.vikhrenko.core.ports.input.service.UserService;
 import ru.vikhrenko.core.ports.mapping.UserMapper;
 import ru.vikhrenko.core.ports.mapping.dto.UserDto;
-import ru.vikhrenko.core.ports.output.query.UserQuery;
 import ru.vikhrenko.core.ports.output.repository.UserRepository;
 import ru.vikhrenko.core.role.Role;
 import ru.vikhrenko.core.role.User;
 
-import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public abstract class AbstractUserService implements UserService {
     private final UserRepository repository;
     private final Role role;
 
-    boolean authorized = false;
+    boolean authorized = true;
 
     public AbstractUserService(UserRepository repository, Role role) {
         this.repository = repository;
@@ -25,8 +24,8 @@ public abstract class AbstractUserService implements UserService {
     }
 
     @Override
-    public void authorize(String userId) {
-        Optional<UserDto> userDto = repository.find(UserQuery.builder().ids(List.of(userId)).build()).stream().findAny();
+    public void authorize(UUID userId) {
+        Optional<UserDto> userDto = repository.find(userId);
         if (userDto.isEmpty()) {
             throw new EntityNotFoundException(UserDto.class);
         }

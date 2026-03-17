@@ -1,3 +1,5 @@
 package ru.vikhrenko.core.ports.mapping.dto;
 
-public record UserDto(String id, String role) { }
+import java.util.UUID;
+
+public record UserDto(UUID uuid, String role) { }

@@ -8,14 +8,14 @@ public class UserMapper {
     public static UserDto toDto(User user) {
         return new UserDto(
                 user.id(),
-                user.role().name()
+                user.role().name().toLowerCase()
         );
     }
 
     public static User fromDto(UserDto userDto) {
         return new User(
                 Role.valueOf(userDto.role().toUpperCase()),
-                userDto.id()
+                userDto.uuid()
         );
     }
 }

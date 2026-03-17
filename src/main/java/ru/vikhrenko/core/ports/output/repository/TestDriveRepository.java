@@ -1,12 +1,14 @@
 package ru.vikhrenko.core.ports.output.repository;
 
 import ru.vikhrenko.core.ports.mapping.dto.TestDriveDto;
-import ru.vikhrenko.core.ports.output.query.TestDriveQuery;
 
 import java.util.Collection;
+import java.util.Optional;
+import java.util.UUID;
 
 public interface TestDriveRepository {
-    Collection<TestDriveDto> find(TestDriveQuery query);
-    long add(TestDriveDto order);
-    boolean delete(TestDriveQuery query);
+    Optional<TestDriveDto> find(UUID id);
+    Collection<TestDriveDto> findAll();
+    TestDriveDto add(TestDriveDto order);
+    void delete(TestDriveDto order);
 }

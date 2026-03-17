@@ -5,10 +5,10 @@ import ru.vikhrenko.core.ports.mapping.dto.ModelDto;
 
 public final class ModelMapper {
     public static ModelDto toDto(Model model) {
-        return new ModelDto(model.firmName(), model.modelName());
+        return new ModelDto(model.uuid(), model.firmName(), model.modelName());
     }
 
     public static Model fromDto(ModelDto dto) {
-        return new Model(dto.firmName(), dto.modelName());
+        return new Model(dto.uuid(), dto.firmName(), dto.modelName());
     }
 }

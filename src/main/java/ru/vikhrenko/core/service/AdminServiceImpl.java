@@ -4,12 +4,15 @@ import ru.vikhrenko.core.exception.EntityNotFoundException;
 import ru.vikhrenko.core.ports.input.service.AdminService;
 import ru.vikhrenko.core.ports.mapping.UserMapper;
 import ru.vikhrenko.core.ports.mapping.dto.*;
-import ru.vikhrenko.core.ports.output.query.*;
+import ru.vikhrenko.core.ports.output.query.CarQuery;
 import ru.vikhrenko.core.ports.output.repository.*;
 import ru.vikhrenko.core.role.Role;
 import ru.vikhrenko.core.role.User;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 public class AdminServiceImpl extends AbstractUserService implements AdminService {
     private final CarRepository carRepository;
@@ -32,54 +35,66 @@ public class AdminServiceImpl extends AbstractUserService implements AdminServic
     @Override
     public void deleteCar(ModelDto model) {
         checkUser();
-        if (!carRepository.delete(CarQuery.builder().models(List.of(model)).build())) {
+        Collection<CarDto> cars = carRepository.find(CarQuery.builder().models(List.of(model)).build());
+        if (cars.isEmpty()) {
             throw new EntityNotFoundException(ModelDto.class);
         }
+        cars.forEach(carRepository::delete);
     }
 
     @Override
     public void deleteSparePart(String name) {
         checkUser();
-        if (!sparePartRepository.deleteSparePart(SparePartQuery.builder().names(List.of(name)).build())) {
+        Collection<SparePartDto> spareParts = sparePartRepository.find(List.of(name));
+        if (spareParts.isEmpty()) {
             throw new EntityNotFoundException(SparePartDto.class);
         }
+        spareParts.forEach(sparePartRepository::deleteSparePart);
     }
 
     @Override
-    public void deleteCarOrder(long id) {
+    public void deleteCarOrder(UUID id) {
         checkUser();
-        if (!carOrderRepository.delete(CarOrderQuery.builder().ids(List.of(id)).build())) {
+        Optional<CarOrderDto> carOrderDto = carOrderRepository.find(id);
+        if (carOrderDto.isEmpty()) {
             throw new EntityNotFoundException(CarOrderDto.class);
         }
+        carOrderRepository.delete(carOrderDto.get());
     }
 
     @Override
-    public void deleteTestDriveOrder(long id) {
+    public void deleteTestDriveOrder(UUID id) {
         checkUser();
-        if (!testDriveRepository.delete(TestDriveQuery.builder().ids(List.of(id)).build())) {
-            throw new EntityNotFoundException(TestDriveQuery.class);
+        Optional<TestDriveDto> testDrive = testDriveRepository.find(id);
+        if (testDrive.isEmpty()) {
+            throw new EntityNotFoundException(TestDriveDto.class);
         }
+        testDriveRepository.delete(testDrive.get());
     }
 
     @Override
-    public void deleteConfiguredCarOrder(long id) {
+    public void deleteConfiguredCarOrder(UUID id) {
         checkUser();
-        if (!configuredCarOrderRepository.delete(CarOrderQuery.builder().ids(List.of(id)).build())) {
+        Optional<ConfiguredCarOrderDto> carOrderDto = configuredCarOrderRepository.find(id);
+        if (carOrderDto.isEmpty()) {
             throw new EntityNotFoundException(ConfiguredCarOrderDto.class);
         }
+        configuredCarOrderRepository.delete(carOrderDto.get());
     }
 
     @Override
-    public void addUser(UserDto dto) {
+    public UserDto addUser(UserDto dto) {
         User user = UserMapper.fromDto(dto);
-        userRepository.add(UserMapper.toDto(user));
+        return userRepository.add(UserMapper.toDto(user));
     }
 
     @Override
-    public void deleteUser(String id) {
+    public void deleteUser(UUID id) {
         checkUser();
-        if (!userRepository.delete(UserQuery.builder().ids(List.of(id)).build())) {
+        Optional<UserDto> userDto = userRepository.find(id);
+        if (userDto.isEmpty()) {
             throw new EntityNotFoundException(UserDto.class);
         }
+        userRepository.delete(userDto.get());
     }
 }

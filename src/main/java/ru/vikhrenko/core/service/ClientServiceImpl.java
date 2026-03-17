@@ -1,7 +1,6 @@
 package ru.vikhrenko.core.service;
 
 import ru.vikhrenko.core.car.Car;
-import ru.vikhrenko.core.car.configured.ConfiguredCar;
 import ru.vikhrenko.core.exception.EntityNotFoundException;
 import ru.vikhrenko.core.order.CarOrder;
 import ru.vikhrenko.core.order.ConfiguredCarOrder;
@@ -13,17 +12,12 @@ import ru.vikhrenko.core.ports.mapping.SparePartMapper;
 import ru.vikhrenko.core.ports.mapping.UserMapper;
 import ru.vikhrenko.core.ports.mapping.dto.*;
 import ru.vikhrenko.core.ports.output.query.CarQuery;
-import ru.vikhrenko.core.ports.output.query.UserQuery;
-import ru.vikhrenko.core.ports.output.query.SparePartQuery;
 import ru.vikhrenko.core.ports.output.repository.*;
 import ru.vikhrenko.core.role.Role;
 import ru.vikhrenko.core.role.User;
 import ru.vikhrenko.core.spareparts.SparePart;
 
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class ClientServiceImpl extends AbstractUserService implements ClientService {
     private final CarRepository carRepository;
@@ -44,19 +38,20 @@ public class ClientServiceImpl extends AbstractUserService implements ClientServ
     }
 
     @Override
-    public Optional<CarDto> showCar(ModelDto model) {
+    public CarDto showCar(ModelDto model) {
         checkUser();
         Collection<CarDto> cars = carRepository.find(CarQuery.builder().models(List.of(model)).build());
         if (cars.isEmpty()) {
-            return Optional.empty();
+            throw new EntityNotFoundException(CarDto.class);
         }
-        return cars.stream().findAny();
+        return cars.stream().findAny().get();
     }
 
     @Override
     public Collection<CarDto> allCars() {
         checkUser();
-        return carRepository.find(CarQuery.builder().build());
+        var result = carRepository.find(CarQuery.builder().build());
+        return result;
     }
 
     @Override
@@ -66,74 +61,56 @@ public class ClientServiceImpl extends AbstractUserService implements ClientServ
     }
 
     @Override
-    public CarOrderDto issueCarOrder(ModelDto model, String clientId) {
+    public CarOrderDto issueCarOrder(ModelDto model, UUID client) {
         checkUser();
-        Optional<CarDto> car = showCar(model);
-        if (car.isEmpty()) {
-            throw new EntityNotFoundException(CarDto.class);
-        }
-        Car domainCar = CarMapper.fromDto(car.get());
-        if (userRepository.find(UserQuery.builder().ids(List.of(clientId)).build()).isEmpty()) {
+        CarDto car = showCar(model);
+        Car domainCar = CarMapper.fromDto(car);
+        Optional<UserDto> clientDto = userRepository.find(client);
+        if (clientDto.isEmpty()) {
             throw new EntityNotFoundException(User.class);
         }
-        List<User> managers = userRepository.find(UserQuery.builder().roles(List.of(Role.MANAGER.name())).build())
-                .stream()
-                .map(UserMapper::fromDto)
-                .toList();
-        User manager = managers.get((int) (Math.random() * managers.size()));
-        CarOrder order = new CarOrder(domainCar, new User(Role.CLIENT, clientId), manager);
-        CarOrderDto orderDto = OrderMapper.toDto(order);
-        long id = carOrderRepository.add(orderDto);
-        orderDto.setId(id);
-        return orderDto;
-    }
-
-    @Override
-    public ConfiguredCarOrderDto issueConfiguredCarOrder(ModelDto model, String clientId, Collection<String> components) {
-        checkUser();
-        Optional<CarDto> car = showCar(model);
-        if (car.isEmpty()) {
-            throw new EntityNotFoundException(CarDto.class);
-        }
-        Car domainCar = CarMapper.fromDto(car.get());
-        ConfiguredCar configuredCar = ConfiguredCar.builder()
-                .withCar(domainCar)
-                .withComponents(validateComponents(components)).build();
-        if (userRepository.find(UserQuery.builder().ids(List.of(clientId)).build()).isEmpty()) {
+        Collection<UserDto> managersDto = userRepository.findByRole(Role.MANAGER.toString().toLowerCase());
+        if (managersDto.isEmpty()) {
             throw new EntityNotFoundException(UserDto.class);
         }
-        List<User> managers = userRepository.find(UserQuery.builder().roles(List.of(Role.MANAGER.name())).build())
+        List<User> managers = managersDto
                 .stream()
                 .map(UserMapper::fromDto)
                 .toList();
         User manager = managers.get((int) (Math.random() * managers.size()));
-        ConfiguredCarOrder order = new ConfiguredCarOrder(configuredCar, new User(Role.CLIENT, clientId), manager);
-        ConfiguredCarOrderDto orderDto = OrderMapper.toDto(order);
-        long id = configuredCarOrderRepository.add(orderDto);
-        orderDto.setId(id);
-        return orderDto;
+        CarOrder order = new CarOrder(domainCar, UserMapper.fromDto(clientDto.get()), manager);
+        CarOrderDto orderDto = OrderMapper.toDto(order);
+        return carOrderRepository.add(orderDto);
     }
 
     @Override
-    public TestDriveDto issueTestDrive(ModelDto model, String clientId, Date date) {
+    public ConfiguredCarOrderDto issueConfiguredCarOrder(ModelDto model, UUID client, Collection<String> components) {
         checkUser();
-        Optional<CarDto> car = showCar(model);
-        if (car.isEmpty()) {
-            throw new EntityNotFoundException(CarDto.class);
-        }
-        if (userRepository.find(UserQuery.builder().ids(List.of(clientId)).build()).isEmpty()) {
+        CarOrder carOrder = OrderMapper.fromDto(issueCarOrder(model, client));
+        ConfiguredCarOrder configuredCarOrder = ConfiguredCarOrder.builder()
+                .withOrder(carOrder)
+                .withComponents(validateComponents(components))
+                .build();
+        ConfiguredCarOrderDto result = OrderMapper.toDto(configuredCarOrder);
+        return configuredCarOrderRepository.add(result);
+    }
+
+    @Override
+    public TestDriveDto issueTestDrive(ModelDto model, UUID clientId, Date date) {
+        checkUser();
+        CarDto car = showCar(model);
+        Optional<UserDto> userDto = userRepository.find(clientId);
+        if (userDto.isEmpty()) {
             throw new EntityNotFoundException(User.class);
         }
-        TestDriveOrder order = new TestDriveOrder(new User(Role.CLIENT, clientId), date, CarMapper.fromDto(car.get()));
+        TestDriveOrder order = new TestDriveOrder(UserMapper.fromDto(userDto.get()), date, CarMapper.fromDto(car));
         TestDriveDto orderDto = OrderMapper.toDto(order);
-        long id = testDriveRepository.add(orderDto);
-        orderDto.setId(id);
-        return orderDto;
+        return testDriveRepository.add(orderDto);
     }
 
     private Collection<SparePart> validateComponents(Collection<String> components) {
         checkUser();
-        return sparePartRepository.find(SparePartQuery.builder().names(components).build())
+        return sparePartRepository.find(components)
                 .stream()
                 .map(SparePartMapper::fromDto)
                 .toList();

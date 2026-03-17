@@ -1,8 +1,9 @@
 package ru.vikhrenko.core.ports.mapping.dto;
 
-import java.util.Collection;
+import java.util.UUID;
 
-public record CarDto(String engineType,
+public record CarDto(UUID uuid,
+                     String engineType,
                      int engineVolume,
                      int power,
                      String bodyType,
@@ -10,5 +11,6 @@ public record CarDto(String engineType,
                      String transmissionType,
                      String color,
                      ModelDto model,
-                     int price)
+                     int price,
+                     boolean testDrive)
 { }

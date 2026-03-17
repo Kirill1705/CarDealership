@@ -1,3 +1,5 @@
 package ru.vikhrenko.core.role;
 
-public record User(Role role, String id) {}
+import java.util.UUID;
+
+public record User(Role role, UUID id) {}

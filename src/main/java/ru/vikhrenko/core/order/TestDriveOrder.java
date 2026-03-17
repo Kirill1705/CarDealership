@@ -4,14 +4,15 @@ import ru.vikhrenko.core.car.Car;
 import ru.vikhrenko.core.role.User;
 
 import java.util.Date;
+import java.util.UUID;
 
-public class TestDriveOrder extends AbstractOrder {
-    private final long id;
+public class TestDriveOrder {
+    private final UUID id;
     private final User client;
     private final Date date;
     private final Car car;
 
-    public TestDriveOrder(long id, User client, Date date, Car car) {
+    public TestDriveOrder(UUID id, User client, Date date, Car car) {
         this.id = id;
         this.client = client;
         this.date = date;
@@ -19,7 +20,7 @@ public class TestDriveOrder extends AbstractOrder {
     }
 
     public TestDriveOrder(User client, Date date, Car car) {
-        this(-1, client, date, car);
+        this(null, client, date, car);
     }
 
     public User getClient() {
@@ -34,7 +35,7 @@ public class TestDriveOrder extends AbstractOrder {
         return car;
     }
 
-    public long getId() {
+    public UUID getId() {
         return id;
     }
 }

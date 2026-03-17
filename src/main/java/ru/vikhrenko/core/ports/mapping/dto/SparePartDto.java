@@ -1,8 +1,10 @@
 package ru.vikhrenko.core.ports.mapping.dto;
 
-import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
 
-public record SparePartDto(String type,
+public record SparePartDto(UUID uuid,
+                           String type,
                            String name,
                            int costDifference,
-                           Collection<ModelDto> models) { }
+                           List<ModelDto> models) { }

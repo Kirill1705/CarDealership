@@ -1,3 +1,5 @@
 package ru.vikhrenko.core.car.parts;
 
-public record Model(String firmName, String modelName) { }
+import java.util.UUID;
+
+public record Model(UUID uuid, String firmName, String modelName) { }

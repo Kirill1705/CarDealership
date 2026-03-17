@@ -1,4 +1,6 @@
 package ru.vikhrenko.core.ports.mapping.dto;
 
-public record ModelDto(String firmName, String modelName) {
+import java.util.UUID;
+
+public record ModelDto(UUID uuid, String firmName, String modelName) {
 }

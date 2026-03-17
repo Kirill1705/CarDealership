@@ -1,70 +1,9 @@
 package ru.vikhrenko.core.ports.mapping.dto;
 
-import java.util.Objects;
+import java.util.UUID;
 
-public final class CarOrderDto {
-    private long id;
-    private final String status;
-    private final CarDto carDto;
-    private final UserDto clientId;
-    private final UserDto managerId;
-
-    public CarOrderDto(long id, String status, CarDto carDto, UserDto clientId, UserDto managerId) {
-        this.id = id;
-        this.status = status;
-        this.carDto = carDto;
-        this.clientId = clientId;
-        this.managerId = managerId;
-    }
-
-    public long id() {
-        return id;
-    }
-
-    public void setId(long id) {
-        this.id = id;
-    }
-
-    public String status() {
-        return status;
-    }
-
-    public CarDto carDto() {
-        return carDto;
-    }
-
-    public UserDto clientId() {
-        return clientId;
-    }
-
-    public UserDto managerId() {
-        return managerId;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (obj == this) return true;
-        if (obj == null || obj.getClass() != this.getClass()) return false;
-        var that = (CarOrderDto) obj;
-        return this.id == that.id &&
-                Objects.equals(this.status, that.status) &&
-                Objects.equals(this.carDto, that.carDto) &&
-                Objects.equals(this.clientId, that.clientId) &&
-                Objects.equals(this.managerId, that.managerId);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, status, carDto, clientId, managerId);
-    }
-
-    @Override
-    public String toString() {
-        return "CarOrderDto[" +
-                "id=" + id + ", " +
-                "status=" + status + ", " +
-                "carDto=" + carDto + ", " +
-                "clientId=" + clientId + ", " +
-                "managerId=" + managerId + ']';
-    }
-}
+public record CarOrderDto(UUID uuid,
+                          CarDto car,
+                          UserDto client,
+                          UserDto manager,
+                          String status) { }

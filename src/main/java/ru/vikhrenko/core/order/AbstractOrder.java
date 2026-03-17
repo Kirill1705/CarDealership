@@ -5,6 +5,12 @@ import ru.vikhrenko.core.exception.IncorrectUpdateOrderStatusException;
 public abstract class AbstractOrder implements Order {
     private Status status = Status.ISSUED;
 
+    public AbstractOrder(Status status) {
+        if (status != null) {
+            this.status = status;
+        }
+    }
+
     @Override
     public void cancel() {
         switch (status) {
