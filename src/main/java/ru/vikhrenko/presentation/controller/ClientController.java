@@ -7,8 +7,10 @@ import org.springframework.web.bind.annotation.*;
 import ru.vikhrenko.core.ports.input.service.ClientService;
 import ru.vikhrenko.core.ports.mapping.dto.*;
 import ru.vikhrenko.presentation.request.CarFilterRequest;
+import ru.vikhrenko.presentation.request.CarOrderModel;
 import ru.vikhrenko.presentation.request.ModelRequest;
 import ru.vikhrenko.presentation.request.mapping.CarFilterRequestMapper;
+import ru.vikhrenko.presentation.request.mapping.OrderModelMapper;
 
 import java.time.Instant;
 import java.util.Collection;
@@ -48,16 +50,16 @@ public class ClientController {
 
     @PostMapping("/order/car/issue")
     @Operation(summary = "Issue new car order")
-    public ResponseEntity<CarOrderDto> issueCarOrder(@RequestBody IssueCarOrderRequest request) {
-        return ResponseEntity.ok(service.issueCarOrder(request.model.toDto(), request.clientId()));
+    public ResponseEntity<CarOrderModel> issueCarOrder(@RequestBody IssueCarOrderRequest request) {
+        return ResponseEntity.ok(OrderModelMapper.mapOrder(service.issueCarOrder(request.model.toDto(), request.clientId())));
     }
 
     public record IssueConfiguredCarOrderRequest(UUID clientId, ModelRequest model, List<String> components) {}
 
     @PostMapping("/order/car/configured/issue")
     @Operation(summary = "Issue new configured car order")
-    public ResponseEntity<ConfiguredCarOrderDto> issueConfiguredCarOrder(@RequestBody IssueConfiguredCarOrderRequest request) {
-        return ResponseEntity.ok(service.issueConfiguredCarOrder(request.model.toDto(), request.clientId(), request.components()));
+    public ResponseEntity<CarOrderModel> issueConfiguredCarOrder(@RequestBody IssueConfiguredCarOrderRequest request) {
+        return ResponseEntity.ok(OrderModelMapper.mapConfiguredOrder(service.issueConfiguredCarOrder(request.model.toDto(), request.clientId(), request.components())));
     }
 
     public record IssueTestDriveOrderRequest(UUID clientId, ModelRequest model, Instant date) {}

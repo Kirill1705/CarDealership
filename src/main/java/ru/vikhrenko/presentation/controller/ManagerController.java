@@ -9,8 +9,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ru.vikhrenko.core.ports.input.service.ManagerService;
 import ru.vikhrenko.core.ports.mapping.dto.*;
+import ru.vikhrenko.presentation.request.CarOrderModel;
+import ru.vikhrenko.presentation.request.SparePartModel;
+import ru.vikhrenko.presentation.request.mapping.OrderModelMapper;
 
 import java.util.Collection;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/manager")
@@ -58,6 +62,34 @@ public class ManagerController {
     @Operation(summary = "show all cars in test drive list")
     public ResponseEntity<Collection<CarDto>> allTestDriveCars() {
         Collection<CarDto> body = service.showCarsToTestDrive();
+        return ResponseEntity.ok(body);
+    }
+
+    @GetMapping("/order/car/process")
+    @Operation(summary = "set next order status")
+    public ResponseEntity<CarOrderModel> process(@RequestParam UUID uuid) {
+        CarOrderModel body = OrderModelMapper.mapOrder(service.process(uuid));
+        return ResponseEntity.ok(body);
+    }
+
+    @GetMapping("/order/car/configured/process")
+    @Operation(summary = "set next configured order status")
+    public ResponseEntity<CarOrderModel> processConfigured(@RequestParam UUID uuid) {
+        CarOrderModel body = OrderModelMapper.mapConfiguredOrder(service.processConfigured(uuid));
+        return ResponseEntity.ok(body);
+    }
+
+    @GetMapping("/order/car/configured/cancel")
+    @Operation(summary = "cancel configured order")
+    public ResponseEntity<CarOrderModel> cancelConfigured(@RequestParam UUID uuid) {
+        CarOrderModel body = OrderModelMapper.mapConfiguredOrder(service.cancelConfigured(uuid));
+        return ResponseEntity.ok(body);
+    }
+
+    @GetMapping("/order/car/cancel")
+    @Operation(summary = "cancel order")
+    public ResponseEntity<CarOrderModel> cancel(@RequestParam UUID uuid) {
+        CarOrderModel body = OrderModelMapper.mapOrder(service.cancel(uuid));
         return ResponseEntity.ok(body);
     }
 }

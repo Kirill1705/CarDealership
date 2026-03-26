@@ -14,8 +14,8 @@ public abstract class AbstractOrder implements Order {
     @Override
     public void cancel() {
         switch (status) {
-            case ISSUED, APPROVED, PAY_PENDING: status = Status.CANCELED;
-            default: throw new IncorrectUpdateOrderStatusException();
+            case ISSUED, APPROVED, PAY_PENDING -> status = Status.CANCELED;
+            default -> throw new IncorrectUpdateOrderStatusException();
         }
     }
 
