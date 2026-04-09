@@ -7,11 +7,11 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.UUID;
 
-public interface ClientService extends UserService {
+public interface ClientService {
     CarDto showCar(ModelDto model);
     Collection<CarDto> allCars();
     Collection<CarDto> filter(CarQuery filters);
-    CarOrderDto issueCarOrder(ModelDto model, UUID client);
-    ConfiguredCarOrderDto issueConfiguredCarOrder(ModelDto model, UUID client, Collection<String> components);
-    TestDriveDto issueTestDrive(ModelDto model, UUID clientId, Date date);
+    CarOrderDto issueCarOrder(ModelDto model);
+    ConfiguredCarOrderDto issueConfiguredCarOrder(ModelDto model, Collection<UUID> components);
+    TestDriveDto issueTestDrive(ModelDto model, Date date);
 }

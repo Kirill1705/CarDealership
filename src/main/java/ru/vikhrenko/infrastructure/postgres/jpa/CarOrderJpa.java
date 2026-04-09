@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Entity
 @Table(name = "order_car")
 @Getter
@@ -13,13 +15,8 @@ public class CarOrderJpa extends BaseJpaEntity{
     @JoinColumn(name = "car_id")
     private CarJpa car;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "client_id")
-    private UserJpa client;
-
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "manager_id")
-    private UserJpa manager;
+    @Column(name = "client_id")
+    private UUID client;
 
     @Column(name = "status")
     private String status;

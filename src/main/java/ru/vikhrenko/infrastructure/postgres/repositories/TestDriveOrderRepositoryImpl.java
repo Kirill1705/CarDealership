@@ -32,6 +32,11 @@ public class TestDriveOrderRepositoryImpl implements TestDriveRepository {
     }
 
     @Override
+    public Collection<TestDriveDto> findByClientId(UUID uuid) {
+        return repository.findByUser(uuid).stream().map(mapper::toDto).toList();
+    }
+
+    @Override
     public TestDriveDto add(TestDriveDto order) {
         return mapper.toDto(repository.save(mapper.toJpa(order)));
     }

@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ru.vikhrenko.core.ports.input.service.ClientService;
 import ru.vikhrenko.core.ports.mapping.dto.*;
+import ru.vikhrenko.presentation.annotations.IsUser;
 import ru.vikhrenko.presentation.request.CarFilterRequest;
 import ru.vikhrenko.presentation.request.CarOrderModel;
 import ru.vikhrenko.presentation.request.ModelRequest;
@@ -30,43 +31,49 @@ public class ClientController {
 
     @GetMapping("/car/all")
     @Operation(summary = "Get all cars")
+    @IsUser
     public ResponseEntity<Collection<CarDto>> getAllCars() {
         return ResponseEntity.ok(service.allCars());
     }
 
     @GetMapping("/car/show")
     @Operation(summary = "Show a car by model")
+    @IsUser
     public ResponseEntity<CarDto> showCar(String firmName, String modelName) {
         return ResponseEntity.ok(service.showCar(new ModelDto(null, firmName, modelName)));
     }
 
     @PostMapping("/car/filter")
     @Operation(summary = "Use filters to find car")
+    @IsUser
     public ResponseEntity<Collection<CarDto>> filter(@RequestBody CarFilterRequest request) {
         return ResponseEntity.ok(service.filter(CarFilterRequestMapper.toQuery(request)));
     }
 
-    public record IssueCarOrderRequest(UUID clientId, ModelRequest model) {}
+    public record IssueCarOrderRequest(ModelRequest model) {}
 
     @PostMapping("/order/car/issue")
     @Operation(summary = "Issue new car order")
+    @IsUser
     public ResponseEntity<CarOrderModel> issueCarOrder(@RequestBody IssueCarOrderRequest request) {
-        return ResponseEntity.ok(OrderModelMapper.mapOrder(service.issueCarOrder(request.model.toDto(), request.clientId())));
+        return ResponseEntity.ok(OrderModelMapper.mapOrder(service.issueCarOrder(request.model.toDto())));
     }
 
-    public record IssueConfiguredCarOrderRequest(UUID clientId, ModelRequest model, List<String> components) {}
+    public record IssueConfiguredCarOrderRequest(ModelRequest model, List<UUID> components) {}
 
     @PostMapping("/order/car/configured/issue")
     @Operation(summary = "Issue new configured car order")
+    @IsUser
     public ResponseEntity<CarOrderModel> issueConfiguredCarOrder(@RequestBody IssueConfiguredCarOrderRequest request) {
-        return ResponseEntity.ok(OrderModelMapper.mapConfiguredOrder(service.issueConfiguredCarOrder(request.model.toDto(), request.clientId(), request.components())));
+        return ResponseEntity.ok(OrderModelMapper.mapConfiguredOrder(service.issueConfiguredCarOrder(request.model.toDto(), request.components())));
     }
 
-    public record IssueTestDriveOrderRequest(UUID clientId, ModelRequest model, Instant date) {}
+    public record IssueTestDriveOrderRequest(ModelRequest model, Instant date) {}
 
     @PostMapping("/order/test-drive/issue")
     @Operation(summary = "Issue new test drive order")
+    @IsUser
     public ResponseEntity<TestDriveDto> issueTestDriveOrder(@RequestBody IssueTestDriveOrderRequest request) {
-        return ResponseEntity.ok(service.issueTestDrive(request.model.toDto(), request.clientId(), Date.from(request.date())));
+        return ResponseEntity.ok(service.issueTestDrive(request.model.toDto(), Date.from(request.date())));
     }
 }

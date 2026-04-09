@@ -5,15 +5,22 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "order_car_configured")
 @Getter
 @Setter
 public class ConfiguredCarOrderJpa extends BaseJpaEntity{
-    @OneToOne
-    @JoinColumn(name = "order_id", unique = true)
-    private CarOrderJpa order;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "car_id")
+    private CarJpa car;
+
+    @Column(name = "status")
+    private String status;
+
+    @Column(name = "client_id")
+    private UUID client;
 
     @ManyToMany
     @JoinTable(

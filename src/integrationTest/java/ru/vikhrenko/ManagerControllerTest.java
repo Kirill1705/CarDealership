@@ -1,14 +1,16 @@
 package ru.vikhrenko;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import ru.vikhrenko.core.ports.mapping.dto.CarDto;
 import ru.vikhrenko.core.ports.mapping.dto.TestDriveDto;
@@ -17,51 +19,72 @@ import ru.vikhrenko.presentation.request.ModelRequest;
 
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.UUID;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
 public class ManagerControllerTest {
 
-    private String url;
-
-    @LocalServerPort
-    private int port;
+    @Autowired
+    private MockMvc mockMvc;
 
     @Autowired
-    private TestRestTemplate restTemplate;
-
-    @BeforeEach
-    public void before() {
-        url = "http://localhost:" + port;
-    }
+    private ObjectMapper objectMapper;
 
     @Test
-    public void TestDriveTest_WhenManagerChangeTestDriveList_ShouldBeChanged() {
+    @WithMockUser(roles = "MANAGER")
+    public void testDriveTest_WhenManagerChangeTestDriveList_ShouldBeChanged() throws Exception {
         // Act
-        restTemplate.getForObject(url + "/api/manager/car/test-drive?firmName=Toyota&modelName=Camry", Void.class);
-        ResponseEntity<CarDto[]> carsWithToyota = restTemplate.getForEntity(url + "/api/manager/car/test-drive/all", CarDto[].class);
-        restTemplate.getForEntity(url + "/api/manager/car/test-drive/delete?firmName=Toyota&modelName=Camry", Void.class);
-        ResponseEntity<CarDto[]> carsWithoutToyota = restTemplate.getForEntity(url + "/api/manager/car/test-drive/all", CarDto[].class);
+        mockMvc.perform(get("/api/manager/car/test-drive")
+                        .param("firmName", "Toyota")
+                        .param("modelName", "Camry"))
+                .andExpect(status().is(204));
+
+        MvcResult resultWith = mockMvc.perform(get("/api/manager/car/test-drive/all"))
+                .andExpect(status().isOk())
+                .andReturn();
+        CarDto[] carsWith = objectMapper.readValue(resultWith.getResponse().getContentAsString(), CarDto[].class);
+
+        mockMvc.perform(get("/api/manager/car/test-drive/delete")
+                        .param("firmName", "Toyota")
+                        .param("modelName", "Camry"))
+                .andExpect(status().is(204));
+
+        MvcResult resultWithout = mockMvc.perform(get("/api/manager/car/test-drive/all"))
+                .andExpect(status().isOk())
+                .andReturn();
+        CarDto[] carsWithout = objectMapper.readValue(resultWithout.getResponse().getContentAsString(), CarDto[].class);
 
         // Assert
-        Assertions.assertTrue(Arrays.stream(carsWithToyota.getBody()).anyMatch(carDto -> carDto.model().modelName().equals("Camry")));
-        Assertions.assertFalse(Arrays.stream(carsWithoutToyota.getBody()).anyMatch(carDto -> carDto.model().modelName().equals("Camry")));
-
+        Assertions.assertTrue(Arrays.stream(carsWith).anyMatch(carDto -> carDto.model().modelName().equals("Camry")));
+        Assertions.assertFalse(Arrays.stream(carsWithout).anyMatch(carDto -> carDto.model().modelName().equals("Camry")));
     }
 
     @Test
-    public void OrderTest_ShouldSeeAllOrders_WhenCreate() {
-        // Act
-        ResponseEntity<TestDriveDto> entity = restTemplate.postForEntity(url + "/api/client/order/test-drive/issue", new ClientController.IssueTestDriveOrderRequest(
-                UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+    @WithMockUser(roles = {"USER", "MANAGER"})
+    public void orderTest_ShouldSeeAllOrders_WhenCreate() throws Exception {
+        // Arrange
+        ClientController.IssueTestDriveOrderRequest request = new ClientController.IssueTestDriveOrderRequest(
                 new ModelRequest("Toyota", "Camry"),
                 Instant.now()
-        ), TestDriveDto.class);
-        TestDriveDto dto = entity.getBody();
-        ResponseEntity<TestDriveDto[]> ordersEntity = restTemplate.getForEntity(url + "/api/manager/order/test-drive", TestDriveDto[].class);
-        TestDriveDto[] orders = ordersEntity.getBody();
+        );
+        String json = objectMapper.writeValueAsString(request);
+
+        // Act
+        MvcResult result = mockMvc.perform(post("/api/client/order/test-drive/issue")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isOk())
+                .andReturn();
+        TestDriveDto dto = objectMapper.readValue(result.getResponse().getContentAsString(), TestDriveDto.class);
+        MvcResult ordersResult = mockMvc.perform(get("/api/manager/order/test-drive"))
+                .andExpect(status().isOk())
+                .andReturn();
+        TestDriveDto[] orders = objectMapper.readValue(ordersResult.getResponse().getContentAsString(), TestDriveDto[].class);
 
         // Assert
         Assertions.assertNotNull(orders);

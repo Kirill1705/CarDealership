@@ -5,15 +5,15 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "order_test_drive")
 @Getter
 @Setter
 public class TestDriveOrderJpa extends BaseJpaEntity{
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "client_id")
-    private UserJpa user;
+    @Column(name = "client_id")
+    private UUID user;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "car_id")

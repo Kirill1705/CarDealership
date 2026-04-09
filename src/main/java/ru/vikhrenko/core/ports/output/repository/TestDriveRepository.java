@@ -9,6 +9,7 @@ import java.util.UUID;
 public interface TestDriveRepository {
     Optional<TestDriveDto> find(UUID id);
     Collection<TestDriveDto> findAll();
+    Collection<TestDriveDto> findByClientId(UUID uuid);
     TestDriveDto add(TestDriveDto order);
     void delete(TestDriveDto order);
 }

@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record TestDriveDto(UUID uuid,
-                           UserDto user,
+                           UUID user,
                            CarDto car,
                            Instant date) {
 }

@@ -1,7 +1,7 @@
 package ru.vikhrenko.core.role;
 
 public enum Role {
-    CLIENT,
+    USER,
     MANAGER,
     WARE_HOUSE_ADMIN,
     ADMIN

@@ -1,6 +1,7 @@
 package ru.vikhrenko.core.order;
 
 import lombok.Getter;
+import ru.vikhrenko.core.car.Car;
 import ru.vikhrenko.core.car.configured.ConfiguredCarBuilder;
 import ru.vikhrenko.core.car.configured.ConfiguredCarOrderBuilder;
 import ru.vikhrenko.core.car.parts.Price;
@@ -18,15 +19,18 @@ public class ConfiguredCarOrder extends AbstractOrder {
 
     private final Collection<SparePart> components;
     @Getter
-    private final CarOrder order;
+    private final UUID id;
     @Getter
-    private final UUID uuid;
+    private final Car car;
+    @Getter
+    private final UUID client;
 
-    private ConfiguredCarOrder(Collection<SparePart> components, CarOrder order, UUID uuid, Status status) {
+    private ConfiguredCarOrder(Collection<SparePart> components, Car car, UUID client, UUID uuid, Status status) {
         super(status);
         this.components = components;
-        this.order = order;
-        this.uuid = uuid;
+        this.car = car;
+        this.client = client;
+        this.id = uuid;
     }
 
     public Collection<SparePart> getComponents() {
@@ -34,7 +38,7 @@ public class ConfiguredCarOrder extends AbstractOrder {
     }
 
     public Price calculatePrice() {
-        Price result = new Price(order.getCar().getPrice().amount());
+        Price result = new Price(car.getPrice().amount());
         for (SparePart part: components) {
             result = new Price(result.amount() + part.getCostDifference().amount());
         }
@@ -43,7 +47,8 @@ public class ConfiguredCarOrder extends AbstractOrder {
 
     private static class Builder implements ConfiguredCarOrderBuilder, ConfiguredCarBuilder {
         private final List<SparePart> components = new ArrayList<>();
-        private CarOrder order;
+        private Car car;
+        private UUID client;
         private UUID uuid;
         private Status status;
 
@@ -58,8 +63,8 @@ public class ConfiguredCarOrder extends AbstractOrder {
             if (containsNode(sparePart.getType())) {
                 throw new ComponentAlreadyContainsException(sparePart);
             }
-            if (!sparePart.getModels().contains(order.getCar().getModel())) {
-                throw new IncompatibleComponentException(order.getCar().getModel(), sparePart);
+            if (!sparePart.getModels().contains(car.getModel())) {
+                throw new IncompatibleComponentException(car.getModel(), sparePart);
             }
             components.add(sparePart);
             return this;
@@ -82,10 +87,10 @@ public class ConfiguredCarOrder extends AbstractOrder {
             if (components.isEmpty()) {
                 throw new RuntimeException("The components list is empty");
             }
-            if (order == null) {
+            if (car == null || client == null) {
                 throw new RuntimeException("Don't use reflection!");
             }
-            return new ConfiguredCarOrder(components, order, uuid, status);
+            return new ConfiguredCarOrder(components, car, client, uuid, status);
         }
 
         private boolean containsNode(SparePartType type) {
@@ -94,8 +99,9 @@ public class ConfiguredCarOrder extends AbstractOrder {
         }
 
         @Override
-        public ConfiguredCarBuilder withOrder(CarOrder order) {
-            this.order = order;
+        public ConfiguredCarBuilder withOrder(Car car, UUID client) {
+            this.car = car;
+            this.client = client;
             return this;
         }
     }

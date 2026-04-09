@@ -6,12 +6,13 @@ import ru.vikhrenko.core.ports.mapping.dto.SparePartDto;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface WareHouseAdminService extends UserService {
+public interface WareHouseAdminService {
     CarDto addCar(CarDto car);
     SparePartDto addSparePart(SparePartDto sparePart);
     Collection<SparePartDto> showSpareParts();
-    Optional<SparePartDto> showSparePart(String name);
-    SparePartDto editSparePart(String name, SparePartDto info);
+    Optional<SparePartDto> showSparePart(UUID uuid);
+    SparePartDto editSparePart(UUID uuid, SparePartDto info);
     CarDto editCarInfo(ModelDto model, CarDto info);
 }

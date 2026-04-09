@@ -9,6 +9,7 @@ import ru.vikhrenko.core.ports.input.service.ClientService;
 import ru.vikhrenko.core.ports.input.service.ManagerService;
 import ru.vikhrenko.core.ports.input.service.WareHouseAdminService;
 import ru.vikhrenko.core.ports.output.repository.*;
+import ru.vikhrenko.core.ports.output.security.RoleManager;
 import ru.vikhrenko.core.role.Role;
 import ru.vikhrenko.core.service.AdminServiceImpl;
 import ru.vikhrenko.core.service.ClientServiceImpl;
@@ -16,6 +17,7 @@ import ru.vikhrenko.core.service.ManagerServiceImpl;
 import ru.vikhrenko.core.service.WareHouseAdminServiceImpl;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public class BeforeTests {
     @Mock
@@ -29,9 +31,6 @@ public class BeforeTests {
     private SparePartRepository sparePartRepository;
     @Mock
     @Getter
-    private UserRepository userRepository;
-    @Mock
-    @Getter
     private CarOrderRepository carOrderRepository;
     @Mock
     @Getter
@@ -39,6 +38,9 @@ public class BeforeTests {
     @Mock
     @Getter
     private TestDriveRepository testDriveRepository;
+    @Mock
+    @Getter
+    private RoleManager roleManager;
 
     @Getter
     private final ClientService clientService;
@@ -55,19 +57,10 @@ public class BeforeTests {
     public BeforeTests() {
         content = new TestContent();
         MockitoAnnotations.openMocks(this);
-        clientService = new ClientServiceImpl(carRepository, userRepository, carOrderRepository, testDriveRepository, configuredCarOrderRepository, sparePartRepository);
-        managerService = new ManagerServiceImpl(carOrderRepository, testDriveRepository, carRepository, configuredCarOrderRepository, userRepository);
-        wareHouseAdminService = new WareHouseAdminServiceImpl(carRepository, sparePartRepository, userRepository, modelRepository);
-        adminService = new AdminServiceImpl(carRepository, sparePartRepository, carOrderRepository, testDriveRepository, userRepository, configuredCarOrderRepository);
-
-        Mockito.when(userRepository.find(content.getUUID(Role.CLIENT))).thenReturn(Optional.ofNullable(content.getUser(Role.CLIENT)));
-        Mockito.when(userRepository.find(content.getUUID(Role.MANAGER))).thenReturn(Optional.ofNullable(content.getUser(Role.MANAGER)));
-        Mockito.when(userRepository.find(content.getUUID(Role.WARE_HOUSE_ADMIN))).thenReturn(Optional.ofNullable(content.getUser(Role.WARE_HOUSE_ADMIN)));
-        Mockito.when(userRepository.find(content.getUUID(Role.ADMIN))).thenReturn(Optional.ofNullable(content.getUser(Role.ADMIN)));
-
-        clientService.authorize(content.getUUID(Role.CLIENT));
-        managerService.authorize(content.getUUID(Role.MANAGER));
-        wareHouseAdminService.authorize(content.getUUID(Role.WARE_HOUSE_ADMIN));
-        adminService.authorize(content.getUUID(Role.ADMIN));
+        clientService = new ClientServiceImpl(carRepository, carOrderRepository, testDriveRepository, configuredCarOrderRepository, sparePartRepository, roleManager);
+        managerService = new ManagerServiceImpl(carOrderRepository, testDriveRepository, carRepository, configuredCarOrderRepository, roleManager);
+        wareHouseAdminService = new WareHouseAdminServiceImpl(carRepository, sparePartRepository, modelRepository);
+        adminService = new AdminServiceImpl(carRepository, sparePartRepository, carOrderRepository, testDriveRepository, configuredCarOrderRepository);
+        Mockito.when(roleManager.getUserId()).thenReturn(UUID.randomUUID());
     }
 }

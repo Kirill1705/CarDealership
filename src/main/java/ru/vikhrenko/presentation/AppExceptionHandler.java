@@ -36,6 +36,11 @@ public class AppExceptionHandler {
         return parseError(e.getLocalizedMessage(), HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(SecurityException.class)
+    public ResponseEntity<Map<String, String>> securityException(SecurityException e) {
+        return parseError(e.getLocalizedMessage(), HttpStatus.FORBIDDEN);
+    }
+
     private ResponseEntity<Map<String, String>> parseError(String error, HttpStatus status) {
         return ResponseEntity
                 .status(status)

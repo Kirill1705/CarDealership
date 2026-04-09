@@ -9,6 +9,7 @@ import java.util.UUID;
 public interface CarOrderRepository {
     Optional<CarOrderDto> find(UUID id);
     Collection<CarOrderDto> findAll();
+    Collection<CarOrderDto> findByClientId(UUID uuid);
     CarOrderDto add(CarOrderDto order);
     void delete(CarOrderDto order);
 }

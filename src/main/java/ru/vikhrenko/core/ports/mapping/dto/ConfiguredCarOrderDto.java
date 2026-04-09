@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.UUID;
 
 public record ConfiguredCarOrderDto(UUID uuid,
-                                    CarOrderDto order,
+                                    CarDto car,
+                                    UUID client,
                                     List<SparePartDto> components,
-                                    int price) {
+                                    int price,
+                                    String status) {
 }

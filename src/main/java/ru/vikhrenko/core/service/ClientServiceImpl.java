@@ -9,37 +9,34 @@ import ru.vikhrenko.core.ports.input.service.ClientService;
 import ru.vikhrenko.core.ports.mapping.CarMapper;
 import ru.vikhrenko.core.ports.mapping.OrderMapper;
 import ru.vikhrenko.core.ports.mapping.SparePartMapper;
-import ru.vikhrenko.core.ports.mapping.UserMapper;
 import ru.vikhrenko.core.ports.mapping.dto.*;
 import ru.vikhrenko.core.ports.output.query.CarQuery;
 import ru.vikhrenko.core.ports.output.repository.*;
+import ru.vikhrenko.core.ports.output.security.RoleManager;
 import ru.vikhrenko.core.role.Role;
-import ru.vikhrenko.core.role.User;
 import ru.vikhrenko.core.spareparts.SparePart;
 
 import java.util.*;
 
-public class ClientServiceImpl extends AbstractUserService implements ClientService {
+public class ClientServiceImpl implements ClientService {
     private final CarRepository carRepository;
-    private final UserRepository userRepository;
     private final CarOrderRepository carOrderRepository;
     private final TestDriveRepository testDriveRepository;
     private final ConfiguredCarOrderRepository configuredCarOrderRepository;
     private final SparePartRepository sparePartRepository;
+    private final RoleManager roleManager;
 
-    public ClientServiceImpl(CarRepository carRepository, UserRepository userRepository, CarOrderRepository carOrderRepository, TestDriveRepository testDriveRepository, ConfiguredCarOrderRepository configuredCarOrderRepository, SparePartRepository sparePartRepository) {
-        super(userRepository, Role.CLIENT);
+    public ClientServiceImpl(CarRepository carRepository, CarOrderRepository carOrderRepository, TestDriveRepository testDriveRepository, ConfiguredCarOrderRepository configuredCarOrderRepository, SparePartRepository sparePartRepository, RoleManager roleManager) {
         this.carRepository = carRepository;
-        this.userRepository = userRepository;
         this.carOrderRepository = carOrderRepository;
         this.testDriveRepository = testDriveRepository;
         this.configuredCarOrderRepository = configuredCarOrderRepository;
         this.sparePartRepository = sparePartRepository;
+        this.roleManager = roleManager;
     }
 
     @Override
     public CarDto showCar(ModelDto model) {
-        checkUser();
         Collection<CarDto> cars = carRepository.find(CarQuery.builder().models(List.of(model)).build());
         if (cars.isEmpty()) {
             throw new EntityNotFoundException(CarDto.class);
@@ -49,46 +46,30 @@ public class ClientServiceImpl extends AbstractUserService implements ClientServ
 
     @Override
     public Collection<CarDto> allCars() {
-        checkUser();
         var result = carRepository.find(CarQuery.builder().build());
         return result;
     }
 
     @Override
     public Collection<CarDto> filter(CarQuery filters) {
-        checkUser();
         return carRepository.find(filters);
     }
 
     @Override
-    public CarOrderDto issueCarOrder(ModelDto model, UUID client) {
-        checkUser();
+    public CarOrderDto issueCarOrder(ModelDto model) {
         CarDto car = showCar(model);
         Car domainCar = CarMapper.fromDto(car);
-        Optional<UserDto> clientDto = userRepository.find(client);
-        if (clientDto.isEmpty()) {
-            throw new EntityNotFoundException(User.class);
-        }
-        Collection<UserDto> managersDto = userRepository.findByRole(Role.MANAGER.toString().toLowerCase());
-        if (managersDto.isEmpty()) {
-            throw new EntityNotFoundException(UserDto.class);
-        }
-        List<User> managers = managersDto
-                .stream()
-                .map(UserMapper::fromDto)
-                .toList();
-        User manager = managers.get((int) (Math.random() * managers.size()));
-        CarOrder order = new CarOrder(domainCar, UserMapper.fromDto(clientDto.get()), manager);
+        CarOrder order = new CarOrder(domainCar, roleManager.getUserId());
         CarOrderDto orderDto = OrderMapper.toDto(order);
         return carOrderRepository.add(orderDto);
     }
 
     @Override
-    public ConfiguredCarOrderDto issueConfiguredCarOrder(ModelDto model, UUID client, Collection<String> components) {
-        checkUser();
-        CarOrder carOrder = OrderMapper.fromDto(issueCarOrder(model, client));
+    public ConfiguredCarOrderDto issueConfiguredCarOrder(ModelDto model, Collection<UUID> components) {
+        CarDto car = showCar(model);
+        Car domainCar = CarMapper.fromDto(car);
         ConfiguredCarOrder configuredCarOrder = ConfiguredCarOrder.builder()
-                .withOrder(carOrder)
+                .withOrder(domainCar, roleManager.getUserId())
                 .withComponents(validateComponents(components))
                 .build();
         ConfiguredCarOrderDto result = OrderMapper.toDto(configuredCarOrder);
@@ -96,22 +77,19 @@ public class ClientServiceImpl extends AbstractUserService implements ClientServ
     }
 
     @Override
-    public TestDriveDto issueTestDrive(ModelDto model, UUID clientId, Date date) {
-        checkUser();
+    public TestDriveDto issueTestDrive(ModelDto model, Date date) {
         CarDto car = showCar(model);
-        Optional<UserDto> userDto = userRepository.find(clientId);
-        if (userDto.isEmpty()) {
-            throw new EntityNotFoundException(User.class);
-        }
-        TestDriveOrder order = new TestDriveOrder(UserMapper.fromDto(userDto.get()), date, CarMapper.fromDto(car));
+        TestDriveOrder order = new TestDriveOrder(roleManager.getUserId(), date, CarMapper.fromDto(car));
         TestDriveDto orderDto = OrderMapper.toDto(order);
         return testDriveRepository.add(orderDto);
     }
 
-    private Collection<SparePart> validateComponents(Collection<String> components) {
-        checkUser();
-        return sparePartRepository.find(components)
-                .stream()
+    private Collection<SparePart> validateComponents(Collection<UUID> components) {
+        Collection<SparePartDto> dtoComponents = sparePartRepository.find(components);
+        if (dtoComponents.size() != components.size()) {
+            throw new EntityNotFoundException(SparePartDto.class);
+        }
+        return dtoComponents.stream()
                 .map(SparePartMapper::fromDto)
                 .toList();
     }

@@ -4,7 +4,6 @@ import lombok.Getter;
 import ru.vikhrenko.core.ports.mapping.dto.CarDto;
 import ru.vikhrenko.core.ports.mapping.dto.ModelDto;
 import ru.vikhrenko.core.ports.mapping.dto.SparePartDto;
-import ru.vikhrenko.core.ports.mapping.dto.UserDto;
 import ru.vikhrenko.core.role.Role;
 
 import java.util.ArrayList;
@@ -16,9 +15,6 @@ public class TestContent {
     private final List<CarDto> cars = new ArrayList<>();
     @Getter
     private final List<SparePartDto> spareParts = new ArrayList<>();
-    @Getter
-    private final List<UserDto> users = new ArrayList<>();
-
     public TestContent() {
         cars.add(new CarDto(
                 UUID.randomUUID(),
@@ -73,19 +69,5 @@ public class TestContent {
                 -2,
                 List.of(new ModelDto(null, "a", "a"), new ModelDto(null, "b", "b"))
         ));
-        users.add(new UserDto(UUID.randomUUID(), "ADMIN"));
-        users.add(new UserDto(UUID.randomUUID(), "WARE_HOUSE_ADMIN"));
-        users.add(new UserDto(UUID.randomUUID(), "MANAGER"));
-        users.add(new UserDto(UUID.randomUUID(), "CLIENT"));
-    }
-
-    public UUID getUUID(Role role) {
-        return getUser(role).uuid();
-    }
-
-    public UserDto getUser(Role role) {
-        return users.stream()
-                .filter(userDto -> userDto.role().equals(role.name()))
-                .findAny().get();
     }
 }

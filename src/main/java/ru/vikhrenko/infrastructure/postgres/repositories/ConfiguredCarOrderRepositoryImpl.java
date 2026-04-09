@@ -32,6 +32,11 @@ public class ConfiguredCarOrderRepositoryImpl implements ConfiguredCarOrderRepos
     }
 
     @Override
+    public Collection<ConfiguredCarOrderDto> findByClientId(UUID uuid) {
+        return repository.findByClient(uuid).stream().map(mapper::toDto).toList();
+    }
+
+    @Override
     public ConfiguredCarOrderDto add(ConfiguredCarOrderDto order) {
         return mapper.toDto(repository.save(mapper.toJpa(order)));
     }

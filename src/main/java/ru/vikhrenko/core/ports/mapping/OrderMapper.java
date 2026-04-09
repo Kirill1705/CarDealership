@@ -15,8 +15,7 @@ public final class OrderMapper {
         return new CarOrderDto(
                     order.getId(),
                     CarMapper.toDto(order.getCar()),
-                    UserMapper.toDto(order.getClient()),
-                    UserMapper.toDto(order.getManager()),
+                    order.getClient(),
                     order.getStatus().name().toLowerCase()
                 );
     }
@@ -25,8 +24,7 @@ public final class OrderMapper {
         CarOrder order = new CarOrder(
                 dto.uuid(),
                 CarMapper.fromDto(dto.car()),
-                UserMapper.fromDto(dto.client()),
-                UserMapper.fromDto(dto.manager()),
+                dto.client(),
                 Status.valueOf(dto.status().toUpperCase())
         );
         order.setStatus(Status.valueOf(dto.status().toUpperCase()));
@@ -36,7 +34,7 @@ public final class OrderMapper {
     public static TestDriveDto toDto(TestDriveOrder order) {
         return new TestDriveDto(
                 order.getId(),
-                UserMapper.toDto(order.getClient()),
+                order.getClient(),
                 CarMapper.toDto(order.getCar()),
                 order.getDate().toInstant()
         );
@@ -45,7 +43,7 @@ public final class OrderMapper {
     public static TestDriveOrder fromDto(TestDriveDto dto) {
         return new TestDriveOrder(
                 dto.uuid(),
-                UserMapper.fromDto(dto.user()),
+                dto.user(),
                 Date.from(dto.date()),
                 CarMapper.fromDto(dto.car())
         );
@@ -53,19 +51,21 @@ public final class OrderMapper {
 
     public static ConfiguredCarOrderDto toDto(ConfiguredCarOrder order) {
         return new ConfiguredCarOrderDto(
-                order.getUuid(),
-                toDto(order.getOrder()),
+                order.getId(),
+                CarMapper.toDto(order.getCar()),
+                order.getClient(),
                 order.getComponents().stream().map(SparePartMapper::toDto).toList(),
-                order.calculatePrice().amount()
+                order.calculatePrice().amount(),
+                order.getStatus().name().toLowerCase()
         );
     }
 
     public static ConfiguredCarOrder fromDto(ConfiguredCarOrderDto orderDto) {
         return ConfiguredCarOrder.builder()
-                .withOrder(fromDto(orderDto.order()))
+                .withOrder(CarMapper.fromDto(orderDto.car()), orderDto.client())
                 .withId(orderDto.uuid())
                 .withComponents(orderDto.components().stream().map(SparePartMapper::fromDto).toList())
-                .withStatus(Status.valueOf(orderDto.order().status().toUpperCase()))
+                .withStatus(Status.valueOf(orderDto.status().toUpperCase()))
                 .build();
     }
 }

@@ -27,11 +27,8 @@ public class SparePartRepositoryImpl implements SparePartRepository {
     }
 
     @Override
-    public Collection<SparePartDto> find(Collection<String> names) {
-        return names.stream()
-                .map(name -> repository.findByName(name).getFirst())
-                .map(mapper::toDto)
-                .toList();
+    public Collection<SparePartDto> find(Collection<UUID> ids) {
+        return repository.findAllById(ids).stream().map(mapper::toDto).toList();
     }
 
     @Override

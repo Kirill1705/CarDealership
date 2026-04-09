@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface SparePartRepository {
     Optional<SparePartDto> find(UUID id);
-    Collection<SparePartDto> find(Collection<String> names);
+    Collection<SparePartDto> find(Collection<UUID> names);
     Collection<SparePartDto> findAll();
     SparePartDto addSparePart(SparePartDto sparePart);
     void deleteSparePart(SparePartDto sparePartDto);

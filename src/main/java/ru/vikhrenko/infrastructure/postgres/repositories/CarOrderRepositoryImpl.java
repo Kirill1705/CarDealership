@@ -8,6 +8,7 @@ import ru.vikhrenko.infrastructure.postgres.mapping.OrderMapper;
 import ru.vikhrenko.infrastructure.postgres.repositories.jpa.CarOrderJpaRepository;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,6 +30,11 @@ public class CarOrderRepositoryImpl implements CarOrderRepository {
     @Override
     public Collection<CarOrderDto> findAll() {
         return repository.findAll().stream().map(mapper::toDto).toList();
+    }
+
+    @Override
+    public Collection<CarOrderDto> findByClientId(UUID uuid) {
+        return repository.findByClient(uuid).stream().map(mapper::toDto).toList();
     }
 
     @Override

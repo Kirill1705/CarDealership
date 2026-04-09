@@ -1,14 +1,16 @@
 package ru.vikhrenko;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import ru.vikhrenko.core.ports.mapping.dto.CarDto;
 import ru.vikhrenko.core.ports.mapping.dto.ConfiguredCarOrderDto;
@@ -17,35 +19,44 @@ import ru.vikhrenko.presentation.request.CarFilterRequest;
 import ru.vikhrenko.presentation.request.ModelRequest;
 
 import java.util.List;
-import java.util.UUID;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
 public class ClientControllerTest {
-    private String url;
-
-    @LocalServerPort
-    private int port;
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private MockMvc mockMvc;
 
-    @BeforeEach
-    public void before() {
-        url = "http://localhost:" + port + "/api/client";
-    }
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Test
-    public void carsTest_WhenFindByFilters_ShouldWorkCorrectly() {
+    @WithMockUser(roles = "USER")
+    public void carsTest_WhenFindByFilters_ShouldWorkCorrectly() throws Exception {
         // Act
-        ResponseEntity<CarDto> showEntity = restTemplate.getForEntity(url + "/car/show?firmName=Toyota&modelName=Camry", CarDto.class);
-        ResponseEntity<CarDto[]> filterEntity = restTemplate.postForEntity(url + "/car/filter", new CarFilterRequest(
+        MvcResult showResult = mockMvc.perform(get("/api/client/car/show")
+                        .param("firmName", "Toyota")
+                        .param("modelName", "Camry"))
+                .andExpect(status().isOk())
+                .andReturn();
+        CarDto carDto = objectMapper.readValue(showResult.getResponse().getContentAsString(), CarDto.class);
+        CarFilterRequest filterRequest = new CarFilterRequest(
                 null, null, null, null, 300, 3000, null, null,
                 null, List.of("petrol", "electricity"), null, null, null, null
-        ), CarDto[].class);
-        CarDto carDto = showEntity.getBody();
-        CarDto[] carDtos = filterEntity.getBody();
+        );
+
+        String filterJson = objectMapper.writeValueAsString(filterRequest);
+        MvcResult filterResult = mockMvc.perform(post("/api/client/car/filter")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(filterJson))
+                .andExpect(status().isOk())
+                .andReturn();
+        CarDto[] carDtos = objectMapper.readValue(filterResult.getResponse().getContentAsString(), CarDto[].class);
 
         // Assert
         Assertions.assertNotNull(carDto);
@@ -54,17 +65,26 @@ public class ClientControllerTest {
         Assertions.assertEquals("33333333-cccc-cccc-cccc-cccccccccccc", carDtos[0].uuid().toString());
     }
 
-    public void orderTest_WhenIssueConfiguredCarOrder_ShouldCalculatePriceCorrect() {
-        // Act
-        ResponseEntity<ConfiguredCarOrderDto> entity = restTemplate.postForEntity(url + "/order/car/configured/issue", new ClientController.IssueConfiguredCarOrderRequest(
-                UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+    @Test
+    @WithMockUser(roles = "USER")
+    public void orderTest_WhenIssueConfiguredCarOrder_ShouldCalculatePriceCorrect() throws Exception {
+        // Arrange
+        ClientController.IssueConfiguredCarOrderRequest request = new ClientController.IssueConfiguredCarOrderRequest(
                 new ModelRequest("Toyota", "Camry"),
                 List.of("3NT")
-        ), ConfiguredCarOrderDto.class);
-        ConfiguredCarOrderDto orderDto = entity.getBody();
+        );
+        String json = objectMapper.writeValueAsString(request);
+
+        // Act
+        MvcResult result = mockMvc.perform(post("/api/client/order/car/configured/issue")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isOk())
+                .andReturn();
+        ConfiguredCarOrderDto orderDto = objectMapper.readValue(result.getResponse().getContentAsString(), ConfiguredCarOrderDto.class);
 
         // Assert
         Assertions.assertNotNull(orderDto);
-        Assertions.assertEquals(3000, orderDto.price());
+        Assertions.assertEquals(30000, orderDto.price());
     }
 }

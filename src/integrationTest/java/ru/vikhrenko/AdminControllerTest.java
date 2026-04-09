@@ -1,61 +1,48 @@
 package ru.vikhrenko;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import ru.vikhrenko.core.ports.mapping.dto.CarDto;
-import ru.vikhrenko.core.ports.mapping.dto.CarOrderDto;
-import ru.vikhrenko.core.ports.mapping.dto.UserDto;
-import ru.vikhrenko.presentation.controller.AdminController;
-import ru.vikhrenko.presentation.controller.ClientController;
-import ru.vikhrenko.presentation.request.ModelRequest;
 
 import java.util.Arrays;
-import java.util.UUID;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Testcontainers
 public class AdminControllerTest {
 
-    private String url;
-
-    @LocalServerPort
-    private int port;
+    @Autowired
+    private MockMvc mockMvc;
 
     @Autowired
-    private TestRestTemplate restTemplate;
-
-    @BeforeEach
-    public void before() {
-        url = "http://localhost:" + port;
-    }
+    private ObjectMapper objectMapper;
 
     @Test
-    public void userTest_WhenAddUserAndDelete_ShouldBeAddedAndDeleted() {
+    @WithMockUser(roles = "ADMIN")
+    public void deleteTest_WhenDeleteCar_ShouldntBeFound() throws Exception {
         // Act
-        restTemplate.delete(url + "/api/admin/user/delete?uuid=bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
-        UserDto newUser = restTemplate.postForEntity(url + "/api/admin/user/add", new AdminController.UserAddRequest("manager"), UserDto.class).getBody();
-        CarOrderDto orderDto = restTemplate.postForEntity(url + "/api/client/order/car/issue", new ClientController.IssueCarOrderRequest(
-                UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
-                new ModelRequest("Toyota", "Camry")
-        ), CarOrderDto.class).getBody();
+        mockMvc.perform(delete("/api/admin/car/delete")
+                        .param("firmName", "Honda")
+                        .param("modelName", "Civic"))
+                .andExpect(status().is(204));
+        MvcResult result = mockMvc.perform(get("/api/client/car/all"))
+                .andExpect(status().isOk())
+                .andReturn();
 
-        // Assert
-        Assertions.assertEquals(newUser.uuid(), orderDto.manager().uuid());
-    }
-
-    @Test
-    public void deleteTest_WhenDeleteCar_ShouldntBeFound() {
-        // Act
-        restTemplate.delete(url + "/api/admin/car/delete?firmName=Honda&modelName=Civic");
-        CarDto[] cars = restTemplate.getForEntity(url + "/api/client/car/all", CarDto[].class).getBody();
+        CarDto[] cars = objectMapper.readValue(result.getResponse().getContentAsString(), CarDto[].class);
 
         // Assert
         Assertions.assertFalse(Arrays.stream(cars).anyMatch(carDto -> carDto.model().modelName().equals("Civic")));

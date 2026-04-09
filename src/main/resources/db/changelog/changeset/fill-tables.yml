@@ -43,43 +43,6 @@ databaseChangeLog:
               - column: { name: removed, valueBoolean: false }
 
   - changeSet:
-      id: 003-insert-users
-      author: app
-      changes:
-        - insert:
-            tableName: user
-            columns:
-              - column: { name: id, value: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" }
-              - column: { name: role, value: "client" }
-              - column: { name: created_at, valueComputed: NOW() }
-              - column: { name: updated_at, valueComputed: NOW() }
-              - column: { name: removed, valueBoolean: false }
-        - insert:
-            tableName: user
-            columns:
-              - column: { name: id, value: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb" }
-              - column: { name: role, value: "manager" }
-              - column: { name: created_at, valueComputed: NOW() }
-              - column: { name: updated_at, valueComputed: NOW() }
-              - column: { name: removed, valueBoolean: false }
-        - insert:
-            tableName: user
-            columns:
-              - column: { name: id, value: "cccccccc-cccc-cccc-cccc-cccccccccccc" }
-              - column: { name: role, value: "ware_house_admin" }
-              - column: { name: created_at, valueComputed: NOW() }
-              - column: { name: updated_at, valueComputed: NOW() }
-              - column: { name: removed, valueBoolean: false }
-        - insert:
-            tableName: user
-            columns:
-              - column: { name: id, value: "dddddddd-dddd-dddd-dddd-dddddddddddd" }
-              - column: { name: role, value: "admin" }
-              - column: { name: created_at, valueComputed: NOW() }
-              - column: { name: updated_at, valueComputed: NOW() }
-              - column: { name: removed, valueBoolean: false }
-
-  - changeSet:
       id: 003-insert-spareparts
       author: app
       changes:

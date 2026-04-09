@@ -13,22 +13,16 @@ import ru.vikhrenko.core.ports.output.query.CarQuery;
 import ru.vikhrenko.core.ports.output.repository.CarRepository;
 import ru.vikhrenko.core.ports.output.repository.ModelRepository;
 import ru.vikhrenko.core.ports.output.repository.SparePartRepository;
-import ru.vikhrenko.core.ports.output.repository.UserRepository;
-import ru.vikhrenko.core.role.Role;
 import ru.vikhrenko.core.spareparts.SparePart;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
-public class WareHouseAdminServiceImpl extends AbstractUserService implements WareHouseAdminService {
+public class WareHouseAdminServiceImpl implements WareHouseAdminService {
     private final CarRepository carRepository;
     private final SparePartRepository sparePartRepository;
     private final ModelRepository modelRepository;
 
-    public WareHouseAdminServiceImpl(CarRepository carRepository, SparePartRepository sparePartRepository, UserRepository userRepository, ModelRepository modelRepository) {
-        super(userRepository, Role.WARE_HOUSE_ADMIN);
+    public WareHouseAdminServiceImpl(CarRepository carRepository, SparePartRepository sparePartRepository, ModelRepository modelRepository) {
         this.carRepository = carRepository;
         this.sparePartRepository = sparePartRepository;
         this.modelRepository = modelRepository;
@@ -36,7 +30,6 @@ public class WareHouseAdminServiceImpl extends AbstractUserService implements Wa
 
     @Override
     public CarDto addCar(CarDto car) {
-        checkUser();
         Optional<ModelDto> modelDtoOpt = modelRepository.find(car.model());
         ModelDto model = modelDtoOpt.orElseGet(() -> modelRepository.add(car.model()));
         Car domain = CarMapper.fromDto(car);
@@ -46,7 +39,6 @@ public class WareHouseAdminServiceImpl extends AbstractUserService implements Wa
 
     @Override
     public SparePartDto addSparePart(SparePartDto sparePart) {
-        checkUser();
         List<ModelDto> models = new ArrayList<>();
         for (ModelDto modelDto: sparePart.models()) {
             Optional<ModelDto> modelDtoOpt = modelRepository.find(modelDto);
@@ -58,21 +50,17 @@ public class WareHouseAdminServiceImpl extends AbstractUserService implements Wa
 
     @Override
     public Collection<SparePartDto> showSpareParts() {
-        checkUser();
         return sparePartRepository.findAll();
     }
 
     @Override
-    public Optional<SparePartDto> showSparePart(String name) {
-        checkUser();
-        Collection<SparePartDto> spareParts = sparePartRepository.find(List.of(name));
-        return spareParts.stream().findAny();
+    public Optional<SparePartDto> showSparePart(UUID uuid) {
+        return sparePartRepository.find(uuid);
     }
 
     @Override
-    public SparePartDto editSparePart(String name, SparePartDto info) {
-        checkUser();
-        Optional<SparePartDto> sparePartDto = showSparePart(name);
+    public SparePartDto editSparePart(UUID uuid, SparePartDto info) {
+        Optional<SparePartDto> sparePartDto = showSparePart(uuid);
         if (sparePartDto.isEmpty()) {
             throw new EntityNotFoundException(SparePartDto.class);
         }
@@ -83,7 +71,6 @@ public class WareHouseAdminServiceImpl extends AbstractUserService implements Wa
 
     @Override
     public CarDto editCarInfo(ModelDto model, CarDto info) {
-        checkUser();
         Optional<CarDto> carDto = carRepository.find(CarQuery.builder().models(List.of(model)).build()).stream().findAny();
         if (carDto.isEmpty()) {
             throw new EntityNotFoundException(CarDto.class);

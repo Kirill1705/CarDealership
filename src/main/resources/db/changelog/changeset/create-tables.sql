@@ -39,14 +39,6 @@ CREATE TABLE "sparepart_model" (
                                    "model_id" uuid
 );
 
-CREATE TABLE "user" (
-                        "id" uuid PRIMARY KEY,
-                        "created_at" timestamp NOT NULL,
-                        "updated_at" timestamp NOT NULL,
-                        "removed" bool NOT NULL DEFAULT false,
-                        "role" varchar NOT NULL
-);
-
 CREATE TABLE "order_car" (
                              "id" uuid PRIMARY KEY,
                              "created_at" timestamp NOT NULL,
@@ -54,8 +46,7 @@ CREATE TABLE "order_car" (
                              "removed" bool NOT NULL DEFAULT false,
                              "car_id" uuid NOT NULL,
                              "status" varchar NOT NULL,
-                             "client_id" uuid NOT NULL,
-                             "manager_id" uuid NOT NULL
+                             "client_id" uuid
 );
 
 CREATE TABLE "order_car_configured" (
@@ -63,7 +54,9 @@ CREATE TABLE "order_car_configured" (
                                         "created_at" timestamp NOT NULL,
                                         "updated_at" timestamp NOT NULL,
                                         "removed" bool NOT NULL DEFAULT false,
-                                        "order_id" uuid NOT NULL,
+                                        "car_id" uuid NOT NULL,
+                                        "client_id" uuid,
+                                        "status" varchar NOT NULL,
                                         "price" integer NOT NULL
 );
 
@@ -77,7 +70,7 @@ CREATE TABLE "order_test_drive" (
                                     "created_at" timestamp NOT NULL,
                                     "updated_at" timestamp NOT NULL,
                                     "removed" bool NOT NULL DEFAULT false,
-                                    "client_id" uuid NOT NULL,
+                                    "client_id" uuid,
                                     "date" timestamp NOT NULL,
                                     "car_id" uuid
 );
@@ -90,16 +83,10 @@ ALTER TABLE "sparepart_model" ADD FOREIGN KEY ("model_id") REFERENCES "model" ("
 
 ALTER TABLE "order_car" ADD FOREIGN KEY ("car_id") REFERENCES "car" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
-ALTER TABLE "order_car" ADD FOREIGN KEY ("client_id") REFERENCES "user" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
-ALTER TABLE "order_car" ADD FOREIGN KEY ("manager_id") REFERENCES "user" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
-ALTER TABLE "order_car_configured" ADD FOREIGN KEY ("order_id") REFERENCES "order_car" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+ALTER TABLE "order_car_configured" ADD FOREIGN KEY ("car_id") REFERENCES "car" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "order_car_configured_parts" ADD FOREIGN KEY ("order_id") REFERENCES "order_car_configured" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "order_car_configured_parts" ADD FOREIGN KEY ("sparepart_id") REFERENCES "sparepart" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-
-ALTER TABLE "order_test_drive" ADD FOREIGN KEY ("client_id") REFERENCES "user" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "order_test_drive" ADD FOREIGN KEY ("car_id") REFERENCES "car" ("id") DEFERRABLE INITIALLY IMMEDIATE;

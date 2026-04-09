@@ -5,7 +5,7 @@ import ru.vikhrenko.core.ports.mapping.dto.*;
 import java.util.Collection;
 import java.util.UUID;
 
-public interface ManagerService extends UserService {
+public interface ManagerService {
     Collection<CarOrderDto> showCarOrders();
     Collection<ConfiguredCarOrderDto> showConfiguredCarOrders();
     Collection<TestDriveDto> showTestDriveOrders();

@@ -4,6 +4,5 @@ import java.util.UUID;
 
 public record CarOrderDto(UUID uuid,
                           CarDto car,
-                          UserDto client,
-                          UserDto manager,
+                          UUID client,
                           String status) { }
