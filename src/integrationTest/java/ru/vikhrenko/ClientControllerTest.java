@@ -19,6 +19,7 @@ import ru.vikhrenko.presentation.request.CarFilterRequest;
 import ru.vikhrenko.presentation.request.ModelRequest;
 
 import java.util.List;
+import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -71,7 +72,7 @@ public class ClientControllerTest {
         // Arrange
         ClientController.IssueConfiguredCarOrderRequest request = new ClientController.IssueConfiguredCarOrderRequest(
                 new ModelRequest("Toyota", "Camry"),
-                List.of("3NT")
+                List.of(UUID.fromString("11111111-2222-3333-4444-555555555555"))
         );
         String json = objectMapper.writeValueAsString(request);
 

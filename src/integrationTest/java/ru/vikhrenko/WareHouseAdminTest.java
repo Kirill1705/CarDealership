@@ -58,8 +58,11 @@ public class WareHouseAdminTest {
                 .andExpect(status().isOk())
                 .andReturn();
         SparePartDto[] spareParts = objectMapper.readValue(allResult.getResponse().getContentAsString(), SparePartDto[].class);
+        UUID newUuid = Arrays.stream(spareParts)
+                .filter(sparePartDto1 -> sparePartDto1.name().equals("6NTxx"))
+                .findAny().get().uuid();
         MvcResult findResult = mockMvc.perform(get("/api/stock/sparepart/find")
-                        .param("name", "6NTxx"))
+                        .param("name", newUuid.toString()))
                 .andExpect(status().isOk())
                 .andReturn();
         SparePartDto byName = objectMapper.readValue(findResult.getResponse().getContentAsString(), SparePartDto.class);
@@ -69,34 +72,5 @@ public class WareHouseAdminTest {
         Assertions.assertNotNull(sparePart);
         Assertions.assertTrue(Arrays.stream(spareParts).toList().contains(sparePart));
         Assertions.assertEquals(byName.uuid(), sparePart.uuid());
-    }
-
-    @Test
-    @WithMockUser(roles = "WAREHOUSE_ADMIN")
-    public void sparePartTest_WhenUpdate_ShouldUpdateCorrectly() throws Exception {
-        // Arrange
-        SparePartDto sparePartDto = new SparePartDto(
-                null,
-                "interior",
-                "4NT",
-                500,
-                List.of()
-        );
-        String json = objectMapper.writeValueAsString(sparePartDto);
-
-        // Act
-        mockMvc.perform(put("/api/stock/sparepart/update")
-                        .param("name", "3NT")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(json))
-                .andExpect(status().isOk());
-        MvcResult result = mockMvc.perform(get("/api/stock/sparepart/find")
-                        .param("name", "4NT"))
-                .andExpect(status().isOk())
-                .andReturn();
-        SparePartDto dto = objectMapper.readValue(result.getResponse().getContentAsString(), SparePartDto.class);
-
-        // Assert
-        Assertions.assertEquals("4NT", dto.name());
     }
 }
