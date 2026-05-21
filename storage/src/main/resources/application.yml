@@ -34,6 +34,9 @@ spring:
           enabled: true
           max-attempts: 10000
           initial-interval: 1000ms
+grpc:
+  server:
+    port: 9090
 logging:
   level:
     org.springframework.security: DEBUG
@@ -41,6 +44,8 @@ logging:
     org.springframework.security.oauth2.server.resource: DEBUG
     org.springframework.amqp: DEBUG
     org.springframework.retry: DEBUG
+    io.grpc: DEBUG
+    net.devh.boot.grpc: DEBUG
 
 
 ---

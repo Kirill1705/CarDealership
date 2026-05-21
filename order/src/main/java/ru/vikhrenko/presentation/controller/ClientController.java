@@ -2,31 +2,27 @@ package ru.vikhrenko.presentation.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import ru.vikhrenko.core.ports.input.service.CarService;
 import ru.vikhrenko.core.ports.input.service.ClientService;
 import ru.vikhrenko.core.ports.mapping.dto.CarOrderDto;
 import ru.vikhrenko.core.ports.mapping.dto.ConfiguredCarOrderDto;
 import ru.vikhrenko.core.ports.mapping.dto.TestDriveDto;
+import ru.vikhrenko.dto.CarDto;
 import ru.vikhrenko.presentation.annotations.IsUser;
 
 import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @RestController
 @RequestMapping("/api/client")
 @Tag(name = "Client service")
+@AllArgsConstructor
 public class ClientController {
     private final ClientService service;
-
-    public ClientController(ClientService service) {
-        this.service = service;
-    }
+    private final CarService carService;
 
     public record IssueCarOrderRequest(UUID car) {
     }
@@ -56,5 +52,19 @@ public class ClientController {
     @IsUser
     public ResponseEntity<TestDriveDto> issueTestDriveOrder(@RequestBody IssueTestDriveOrderRequest request) {
         return ResponseEntity.ok(service.issueTestDrive(request.car, Date.from(request.date())));
+    }
+
+    @GetMapping("/car/all")
+    @Operation(summary = "Get all cars")
+    @IsUser
+    public ResponseEntity<Collection<CarDto>> getAllCars() {
+        return ResponseEntity.ok(carService.getAllCars());
+    }
+
+    @GetMapping("/car/get")
+    @Operation(summary = "Show car by id")
+    @IsUser
+    public ResponseEntity<Optional<CarDto>> showCar(UUID id) {
+        return ResponseEntity.ok(carService.getCarById(id));
     }
 }

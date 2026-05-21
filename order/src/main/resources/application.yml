@@ -45,6 +45,11 @@ spring:
           enabled: true
           max-attempts: 10000
           initial-interval: 1000ms
+grpc:
+  client:
+    storage-service:
+      address: static://localhost:9090
+      negotiationType: plaintext
 logging:
   level:
     org.springframework.security: DEBUG
@@ -53,6 +58,8 @@ logging:
     org.springframework.boot.autoconfigure.security.oauth2.client: DEBUG
     org.springframework.amqp: DEBUG
     org.springframework.retry: DEBUG
+    io.grpc: DEBUG
+    net.devh.boot.grpc: DEBUG
 
 
 ---
