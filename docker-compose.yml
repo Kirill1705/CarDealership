@@ -1,0 +1,62 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: car_db
+    environment:
+      POSTGRES_DB: car_db
+      POSTGRES_USER: application
+      POSTGRES_PASSWORD: thor1705
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0.7
+    container_name: keycloak
+    environment:
+      KC_DB: dev-file
+      KC_HOSTNAME: localhost
+      KC_HTTP_ENABLED: true
+      KC_HEALTH_ENABLED: true
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_IMPORT: /opt/keycloak/data/import/car-shop-realm.json
+    ports:
+      - "8081:8080"
+    command:
+      - start-dev
+      - --import-realm
+    volumes:
+      - ./keycloak_data:/opt/keycloak/data/import
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  storage-service:
+    build: storage-service
+    ports:
+      - "8082:8082"
+      - "9090:9090"
+  order-service:
+    build: order-service
+    ports:
+      - "8083:8083"
+    environment:
+      GRPC_STORAGE_ADDRESS: static://storage-service:9090
+volumes:
+  postgres_data:
+  rabbitmq_data:

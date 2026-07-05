@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package carshop;
+
+option java_package = "ru.vikhrenko.grpc";
+option java_multiple_files = true;
+
+message Car {
+  string id = 1;
+  string modelName = 2;
+  string firmName = 3;
+  int32 engineVolume = 4;
+  int32 power = 5;
+  string bodyType = 6;
+  string driveType = 7;
+  string transmissionType = 8;
+  string color = 9;
+  int32 price = 10;
+  bool testDriveEnabled = 11;
+  string engineType = 12;
+}
+
+message CarRequest {
+
+}
+
+message CarResponse {
+  repeated Car cars = 1;
+}
+
+service CarService {
+  rpc AllCars (CarRequest) returns (CarResponse);
+}
+
